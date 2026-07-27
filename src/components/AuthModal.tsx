@@ -1,21 +1,24 @@
 import React, { useState } from 'react';
 import { StudentProfile } from '../types';
-import { User, ShieldCheck, Check, LogIn, UserPlus, Sparkles, X } from 'lucide-react';
+import { User, ShieldCheck, LogOut, X } from 'lucide-react';
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentProfile: StudentProfile;
   onUpdateProfile: (updated: StudentProfile) => void;
+  onLogout: () => void;
 }
 
+// Profile settings for an already signed-in student. Signing in and
+// registering are handled by LoginPage, which gates the whole app.
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
   currentProfile,
   onUpdateProfile,
+  onLogout,
 }) => {
-  const [isRegisterMode, setIsRegisterMode] = useState<boolean>(false);
   const [name, setName] = useState<string>(currentProfile.name);
   const [studentId, setStudentId] = useState<string>(currentProfile.studentId);
   const [diploma, setDiploma] = useState<string>(currentProfile.diploma);
@@ -47,7 +50,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="flex items-center justify-between border-b border-[#2A3245] pb-3">
           <div className="flex items-center gap-2 font-mono-tactical text-sm font-bold text-slate-100">
             <User className="h-4 w-4 text-[#38BDF8]" />
-            <span>{isRegisterMode ? 'REGISTER STUDENT ACCOUNT' : 'STUDENT LOGIN & PROFILE'}</span>
+            <span>STUDENT PROFILE SETTINGS</span>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
             <X className="h-4 w-4" />
@@ -111,15 +114,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               className="w-full flex items-center justify-center gap-2 rounded-md bg-[#1E283D] py-2.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/50 hover:bg-[#2A3958] transition-all"
             >
               <ShieldCheck className="h-4 w-4" />
-              <span>SAVE & LOG IN AS {name.toUpperCase() || 'STUDENT'}</span>
+              <span>SAVE PROFILE</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setIsRegisterMode(!isRegisterMode)}
-              className="text-[11px] text-slate-400 hover:text-[#38BDF8] underline text-center"
+              onClick={onLogout}
+              className="w-full flex items-center justify-center gap-2 rounded-md bg-transparent py-2.5 text-xs font-bold text-slate-400 border border-[#2A3245] hover:border-red-900/70 hover:text-red-300 transition-all"
             >
-              {isRegisterMode ? 'Already have a profile? Switch to Login' : 'Need to register a new student profile?'}
+              <LogOut className="h-4 w-4" />
+              <span>LOG OUT</span>
             </button>
           </div>
         </form>

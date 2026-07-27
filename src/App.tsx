@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { HeaderHUD } from './components/HeaderHUD';
+import { LoginPage } from './components/LoginPage';
 import { TheGrit } from './components/TheGrit';
 import { TheVault } from './components/TheVault';
 import { TheNexus } from './components/TheNexus';
@@ -14,9 +15,36 @@ import { NotificationModal } from './components/NotificationModal';
 import { INITIAL_PROFILE, INITIAL_TASKS, INITIAL_MODULES, INITIAL_GROUPS, INITIAL_NUDGES, WEEKLY_SCHEDULE, INITIAL_NOTIFICATIONS } from './data/mockData';
 import { Task, ModuleGrade, ProjectGroup, ContextualNudge, StudentProfile, ClassScheduleSlot, AppNotification } from './types';
 import { AddonsHub } from './addons/AddonsHub';
+import { StoredAccount, clearSession, readAccount, readSession, writeAccount, writeSession } from './auth/authStorage';
+
+// Merges a stored account's details onto the mock profile, so the HUD greets
+// the signed-in student rather than the placeholder from mockData.
+function profileFromAccount(base: StudentProfile, account: StoredAccount): StudentProfile {
+  return {
+    ...base,
+    name: account.name,
+    studentId: account.studentId,
+    diploma: account.diploma,
+    institution: account.institution,
+    isLoggedIn: true,
+  };
+}
 
 export default function App() {
-  const [profile, setProfile] = useState<StudentProfile>(INITIAL_PROFILE);
+  // Restore a previous session on load, so a refresh doesn't kick you out.
+  const [account, setAccount] = useState<StoredAccount | null>(() => {
+    const stored = readAccount();
+    const session = readSession();
+    return stored && session && session.studentId === stored.studentId ? stored : null;
+  });
+
+  const [profile, setProfile] = useState<StudentProfile>(() => {
+    const stored = readAccount();
+    const session = readSession();
+    return stored && session && session.studentId === stored.studentId
+      ? profileFromAccount(INITIAL_PROFILE, stored)
+      : INITIAL_PROFILE;
+  });
   const [tasks, setTasks] = useState<Task[]>(INITIAL_TASKS);
   const [modules, setModules] = useState<ModuleGrade[]>(INITIAL_MODULES);
   const [groups, setGroups] = useState<ProjectGroup[]>(INITIAL_GROUPS);
@@ -179,6 +207,43 @@ export default function App() {
     return Math.max(0, Math.round(diffMs / (1000 * 3600))) <= 48;
   }).length;
 
+  const handleAuthenticated = (authed: StoredAccount) => {
+    setAccount(authed);
+    setProfile((prev) => profileFromAccount(prev, authed));
+  };
+
+  const handleLogout = () => {
+    clearSession();
+    setAccount(null);
+    setProfile((prev) => ({ ...prev, isLoggedIn: false }));
+    setIsAuthOpen(false);
+    setActiveTab('grit');
+  };
+
+  // Edits from the in-app profile modal are mirrored back onto the stored
+  // account, so a renamed student stays renamed after logging out and in.
+  const handleUpdateProfile = (updated: StudentProfile) => {
+    setProfile(updated);
+    setAccount((prev) => {
+      if (!prev) return prev;
+      const next: StoredAccount = {
+        ...prev,
+        name: updated.name,
+        studentId: updated.studentId,
+        diploma: updated.diploma,
+        institution: updated.institution,
+      };
+      writeAccount(next);
+      writeSession({ studentId: next.studentId, loggedInAt: new Date().toISOString() });
+      return next;
+    });
+  };
+
+  // Auth gate: nothing else renders until the student signs in.
+  if (!account) {
+    return <LoginPage existingAccount={readAccount()} onAuthenticated={handleAuthenticated} />;
+  }
+
   return (
     <div className="min-h-screen bg-[#0A0C10] text-slate-100 font-sans pb-24 selection:bg-[#38BDF8] selection:text-[#0A0C10]">
       
@@ -262,12 +327,13 @@ export default function App() {
         onClose={() => setIsFocusHubOpen(false)}
       />
 
-      {/* Student Account Login / Register Modal */}
+      {/* Student Profile Settings Modal (sign-in itself is handled by LoginPage) */}
       <AuthModal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
         currentProfile={profile}
-        onUpdateProfile={setProfile}
+        onUpdateProfile={handleUpdateProfile}
+        onLogout={handleLogout}
       />
 
       {/* Academic Timeline & Calendar Modal */}
