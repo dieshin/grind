@@ -13,6 +13,7 @@ import { CalendarModal } from './components/CalendarModal';
 import { NotificationModal } from './components/NotificationModal';
 import { INITIAL_PROFILE, INITIAL_TASKS, INITIAL_MODULES, INITIAL_GROUPS, INITIAL_NUDGES, WEEKLY_SCHEDULE, INITIAL_NOTIFICATIONS } from './data/mockData';
 import { Task, ModuleGrade, ProjectGroup, ContextualNudge, StudentProfile, ClassScheduleSlot, AppNotification } from './types';
+import { AddonsHub } from './addons/AddonsHub';
 
 export default function App() {
   const [profile, setProfile] = useState<StudentProfile>(INITIAL_PROFILE);
@@ -277,6 +278,15 @@ export default function App() {
         weeklySchedule={WEEKLY_SCHEDULE}
         groups={groups}
         onAddTaskToDate={handleAddTaskFromCalendar}
+      />
+
+      {/* GRIND Add-on Pack: flashcards, GPA forecast, badges, slot finder, time analytics, risk radar */}
+      <AddonsHub
+        tasks={tasks}
+        modules={modules}
+        groups={groups}
+        profile={profile}
+        weeklySchedule={WEEKLY_SCHEDULE}
       />
 
       {/* Real-time Notifications Center Modal */}

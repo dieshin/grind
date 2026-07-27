@@ -209,6 +209,64 @@ Keep tone crisp, academic, concise, and structured with clean markdown headers.`
 });
 
 // -------------------------------------------------------------
+// 4. [Add-on Pack] AI Flashcard Generator Endpoint
+//    Turns Daily Reflection (RJ) text / lesson notes into spaced-repetition
+//    quiz cards for the Flashcards add-on. Purely additive — no existing
+//    endpoint above is modified.
+// -------------------------------------------------------------
+app.post("/api/generate-flashcards", async (req, res) => {
+  try {
+    const { moduleCode, sourceText } = req.body;
+
+    if (!sourceText) {
+      return res.status(400).json({ error: "Missing sourceText for flashcard generation." });
+    }
+
+    const ai = getGenAI();
+
+    const systemInstruction = `You are GRIND Recall Coach. Convert RP student Daily Reflections (RJs) and lesson notes into concise active-recall flashcards.
+Rules: each card tests ONE concept; fronts are specific questions (not "explain everything"); backs are 1-3 sentence precise answers; 5-12 cards per deck depending on source length.
+Return JSON adhering strictly to the schema provided.`;
+
+    const prompt = `Module Code: ${moduleCode || "GEN"}\n\nSource reflection / notes:\n${sourceText}`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.6-flash",
+      contents: prompt,
+      config: {
+        systemInstruction,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            deckTitle: { type: Type.STRING, description: "Short deck title, e.g. 'C235 — RSA & JWT Security'" },
+            cards: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  front: { type: Type.STRING, description: "Question side of the card" },
+                  back: { type: Type.STRING, description: "Answer side, 1-3 sentences" }
+                },
+                required: ["front", "back"]
+              }
+            }
+          },
+          required: ["deckTitle", "cards"]
+        }
+      }
+    });
+
+    const jsonText = response.text || "{}";
+    const parsedData = JSON.parse(jsonText);
+    return res.json({ success: true, data: parsedData });
+  } catch (error: any) {
+    console.error("Error in /api/generate-flashcards:", error);
+    return res.status(500).json({ error: error.message || "Failed to generate flashcards" });
+  }
+});
+
+// -------------------------------------------------------------
 // Vite Server / Static Server Setup
 // -------------------------------------------------------------
 async function startServer() {
