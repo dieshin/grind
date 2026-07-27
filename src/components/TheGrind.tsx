@@ -98,14 +98,14 @@ export const TheGrind: React.FC<TheGrindProps> = ({
     <div className="space-y-6 font-mono-tactical">
       
       {/* High Visibility Quick Action Launchpad */}
-      <div className="rounded-lg border border-[#38BDF8]/40 bg-[#13161F] p-4 space-y-3 shadow-md">
+      <div className="rounded-lg border border-[#38BDF8]/30 bg-[#13161F] p-4 space-y-3 shadow-md">
         <span className="text-xs font-bold text-slate-200 uppercase tracking-wider block">
           ⚡ INSTANT QUICK ACTIONS & TOOLS (CLICK TO LAUNCH)
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
           <button
             onClick={onOpenDropZone}
-            className="flex items-center gap-2.5 rounded border border-[#38BDF8]/60 bg-[#1E283D] p-3 text-left hover:bg-[#2A3958] transition-all group"
+            className="flex items-center gap-2.5 rounded-md border border-[#38BDF8]/60 bg-[#1E283D] p-3 text-left hover:bg-[#2A3958] transition-all group"
           >
             <Sparkles className="h-5 w-5 text-[#38BDF8] shrink-0" />
             <div>
@@ -116,7 +116,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
 
           <button
             onClick={() => onOpenRJDraft('C235', 'Daily Reflection 4: RSA Security')}
-            className="flex items-center gap-2.5 rounded border border-slate-700 bg-[#181C28] p-3 text-left hover:border-[#38BDF8] transition-all group"
+            className="flex items-center gap-2.5 rounded-md border border-slate-700 bg-[#181C28] p-3 text-left hover:border-[#38BDF8] transition-all group"
           >
             <BookOpen className="h-5 w-5 text-emerald-400 shrink-0" />
             <div>
@@ -127,7 +127,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
 
           <button
             onClick={onOpenSchedule}
-            className="flex items-center gap-2.5 rounded border border-slate-700 bg-[#181C28] p-3 text-left hover:border-[#38BDF8] transition-all group"
+            className="flex items-center gap-2.5 rounded-md border border-slate-700 bg-[#181C28] p-3 text-left hover:border-[#38BDF8] transition-all group"
           >
             <Calendar className="h-5 w-5 text-amber-400 shrink-0" />
             <div>
@@ -138,7 +138,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
 
           <button
             onClick={onOpenFocusHub}
-            className="flex items-center gap-2.5 rounded border border-slate-700 bg-[#181C28] p-3 text-left hover:border-[#38BDF8] transition-all group"
+            className="flex items-center gap-2.5 rounded-md border border-slate-700 bg-[#181C28] p-3 text-left hover:border-[#38BDF8] transition-all group"
           >
             <Headphones className="h-5 w-5 text-cyan-400 shrink-0" />
             <div>
@@ -151,7 +151,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
 
       {/* HUD Overview Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded border border-[#2A3245] bg-[#13161F] p-3.5 flex items-center justify-between">
+        <div className="rounded-md border border-[#2A3245] bg-[#13161F] p-3.5 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
               DUE IN NEXT 48 HOURS
@@ -163,7 +163,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
           <Clock className="h-6 w-6 text-[#38BDF8] opacity-80" />
         </div>
 
-        <div className="rounded border border-[#2A3245] bg-[#13161F] p-3.5 flex items-center justify-between">
+        <div className="rounded-md border border-[#2A3245] bg-[#13161F] p-3.5 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
               CRITICAL DEADLINES
@@ -175,7 +175,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
           <AlertTriangle className={`h-6 w-6 ${criticalCount > 0 ? 'text-amber-400' : 'text-slate-500'}`} />
         </div>
 
-        <div className="rounded border border-[#2A3245] bg-[#13161F] p-3.5 flex items-center justify-between">
+        <div className="rounded-md border border-[#2A3245] bg-[#13161F] p-3.5 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
               SYLLABUS AI IMPORT
@@ -194,9 +194,9 @@ export const TheGrind: React.FC<TheGrindProps> = ({
 
       {/* Contextual Nudge Banner */}
       {activeNudge && (
-        <div className="rounded border border-[#38BDF8]/40 bg-[#131B2A] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+        <div className="rounded-md border border-[#38BDF8]/30 bg-[#131B2A] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[#18253B] text-[#38BDF8] border border-[#38BDF8]/40">
+            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#18253B] text-[#38BDF8] border border-[#38BDF8]/30">
               <Zap className="h-4 w-4" />
             </div>
             <div>
@@ -204,7 +204,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
                 <span className="text-xs font-bold text-[#38BDF8]">
                   SMART GAP RECOMMENDATION ({activeNudge.timeWindow})
                 </span>
-                <span className="rounded bg-[#1A283D] px-1.5 py-0.5 text-[10px] text-slate-300 border border-slate-700 font-semibold">
+                <span className="rounded-md bg-[#1A283D] px-1.5 py-0.5 text-[10px] text-slate-300 border border-slate-700 font-semibold">
                   {activeNudge.context}
                 </span>
               </div>
@@ -217,7 +217,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => onAcknowledgeNudge(activeNudge.id)}
-              className="flex items-center gap-1 rounded border border-[#38BDF8]/60 bg-[#1E2C44] px-3 py-1.5 text-xs font-bold text-[#38BDF8] hover:bg-[#283C5E] transition-all"
+              className="flex items-center gap-1 rounded-md border border-[#38BDF8]/60 bg-[#1E2C44] px-3 py-1.5 text-xs font-bold text-[#38BDF8] hover:bg-[#283C5E] transition-all"
             >
               <span>COMPLETE NOW (+{activeNudge.minutesSaved}m)</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -239,7 +239,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveFilter(tab.id as any)}
-              className={`rounded px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
                 activeFilter === tab.id
                   ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/50'
                   : 'bg-[#13161F] text-slate-400 border border-[#2A3245] hover:text-slate-200'
@@ -252,7 +252,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
 
         <button
           onClick={() => setShowNewTaskForm(!showNewTaskForm)}
-          className="flex items-center gap-1.5 rounded border border-[#38BDF8]/40 bg-[#13161F] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-[#1C202C] transition-all"
+          className="flex items-center gap-1.5 rounded-md border border-[#38BDF8]/30 bg-[#13161F] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-[#1C202C] transition-all"
         >
           <Plus className="h-3.5 w-3.5 text-[#38BDF8]" />
           <span>MANUAL TASK</span>
@@ -261,7 +261,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
 
       {/* Manual Add Task Form */}
       {showNewTaskForm && (
-        <form onSubmit={handleCreateTask} className="rounded border border-[#38BDF8]/40 bg-[#13161F] p-4 space-y-3">
+        <form onSubmit={handleCreateTask} className="rounded-md border border-[#38BDF8]/30 bg-[#13161F] p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-[#1E2638] pb-2">
             <span className="text-xs font-bold text-[#38BDF8]">ADD CUSTOM RP WORKLOAD TASK</span>
             <button type="button" onClick={() => setShowNewTaskForm(false)} className="text-xs text-slate-400">CANCEL</button>
@@ -274,7 +274,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
                 type="text"
                 value={newModuleCode}
                 onChange={(e) => setNewModuleCode(e.target.value)}
-                className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
+                className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
               />
             </div>
             <div>
@@ -282,7 +282,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
               <select
                 value={newType}
                 onChange={(e) => setNewType(e.target.value as any)}
-                className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
+                className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
               >
                 <option value="RJ">Daily Reflection (RJ)</option>
                 <option value="CA">Continuous Assessment (CA)</option>
@@ -297,7 +297,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
                 type="number"
                 value={newHours}
                 onChange={(e) => setNewHours(Number(e.target.value))}
-                className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
+                className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
               />
             </div>
           </div>
@@ -309,13 +309,13 @@ export const TheGrind: React.FC<TheGrindProps> = ({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="e.g. RJ 5: Cloud Architecture Security Groups & IAM"
-              className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
+              className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full rounded bg-[#1E283D] py-2 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/40 hover:bg-[#2A3855]"
+            className="w-full rounded-md bg-[#1E283D] py-2 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30 hover:bg-[#2A3855]"
           >
             ADD TASK TO TIMELINE
           </button>
@@ -325,7 +325,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
       {/* Task Cards Timeline Grid */}
       <div className="space-y-3">
         {filteredTasks.length === 0 ? (
-          <div className="rounded border border-[#2A3245] bg-[#13161F] p-8 text-center space-y-2">
+          <div className="rounded-md border border-[#2A3245] bg-[#13161F] p-8 text-center space-y-2">
             <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
             <p className="text-sm font-bold text-slate-200">
               CLEAR TIMELINE FOR THIS FILTER
@@ -342,7 +342,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
             return (
               <div
                 key={task.id}
-                className={`rounded border transition-all p-4 space-y-3 ${
+                className={`rounded-md border transition-all p-4 space-y-3 ${
                   task.completed
                     ? 'border-slate-800 bg-[#0E1017]/60 opacity-60'
                     : isUrgent
@@ -353,10 +353,10 @@ export const TheGrind: React.FC<TheGrindProps> = ({
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1E2638] pb-2.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="rounded bg-[#1E2638] px-2 py-0.5 text-xs font-bold text-[#38BDF8] border border-[#2A3245]">
+                    <span className="rounded-md bg-[#1E2638] px-2 py-0.5 text-xs font-bold text-[#38BDF8] border border-[#2A3245]">
                       {task.moduleCode}
                     </span>
-                    <span className="rounded bg-[#181E2C] px-1.5 py-0.5 text-[10px] text-slate-300 border border-slate-700 uppercase font-semibold">
+                    <span className="rounded-md bg-[#181E2C] px-1.5 py-0.5 text-[10px] text-slate-300 border border-slate-700 uppercase font-semibold">
                       {task.type}
                     </span>
                     <span className="text-xs font-semibold text-slate-300">
@@ -372,7 +372,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
                     )}
 
                     {/* Countdown Badge */}
-                    <div className={`flex items-center gap-1 rounded px-2 py-0.5 text-xs font-bold ${
+                    <div className={`flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold ${
                       task.completed
                         ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
                         : isUrgent
@@ -415,7 +415,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
                   {task.type === 'RJ' && !task.completed && (
                     <button
                       onClick={() => onOpenRJDraft(task.moduleCode, task.title)}
-                      className="flex items-center gap-1 rounded border border-[#38BDF8]/40 bg-[#1A2538] px-2.5 py-1 text-[11px] text-[#38BDF8] hover:bg-[#23334E] shrink-0 font-bold"
+                      className="flex items-center gap-1 rounded-md border border-[#38BDF8]/30 bg-[#1A2538] px-2.5 py-1 text-[11px] text-[#38BDF8] hover:bg-[#23334E] shrink-0 font-bold"
                     >
                       <BookOpen className="h-3 w-3" />
                       <span>6D REFLECTION HELP</span>
@@ -425,7 +425,7 @@ export const TheGrind: React.FC<TheGrindProps> = ({
 
                 {/* Subtasks Section */}
                 {task.subtasks && task.subtasks.length > 0 && (
-                  <div className="rounded bg-[#0E1017] p-2.5 border border-[#1E2638] space-y-1.5">
+                  <div className="rounded-md bg-[#0E1017] p-2.5 border border-[#1E2638] space-y-1.5">
                     <div className="flex items-center justify-between text-[10px] text-slate-400 uppercase font-semibold">
                       <span>DAILY BITE-SIZED SUBTASKS:</span>
                       <span>

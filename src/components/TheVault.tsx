@@ -29,7 +29,7 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
       totalScore += (score / comp.maxScore) * comp.weight;
     });
 
-    return Math.round((totalScore / (totalWeight || 1)) * 100) / 10;
+    return Math.round((totalScore / (totalWeight || 1)) * 1000) / 10;
   };
 
   const calculateGradeFromPercentage = (pct: number): { letter: string; gpaPoint: number } => {
@@ -124,7 +124,7 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
     <div className="space-y-6">
       
       {/* Overall GPA HUD Header */}
-      <div className="rounded border border-[#38BDF8]/40 bg-[#13161F] p-5">
+      <div className="rounded-md border border-[#38BDF8]/30 bg-[#13161F] p-5">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -153,7 +153,7 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
       </div>
 
       {/* Target Calculations HUD Readouts */}
-      <div className="rounded border border-[#2A3245] bg-[#0E1017] p-4 space-y-2">
+      <div className="rounded-md border border-[#2A3245] bg-[#0E1017] p-4 space-y-2">
         <div className="flex items-center gap-2 text-xs font-mono-tactical font-bold text-[#38BDF8]">
           <Target className="h-4 w-4" />
           <span>STARK TARGET READOUTS (EXACT MARGINS)</span>
@@ -161,8 +161,8 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {modules.map((mod) => (
-            <div key={mod.code} className="rounded border border-[#2A3245] bg-[#13161F] p-3 flex items-start gap-2.5">
-              <div className="flex h-6 w-10 shrink-0 items-center justify-center rounded bg-[#1C2333] border border-[#38BDF8]/40 text-xs font-mono-tactical font-bold text-[#38BDF8]">
+            <div key={mod.code} className="rounded-md border border-[#2A3245] bg-[#13161F] p-3 flex items-start gap-2.5">
+              <div className="flex h-6 w-10 shrink-0 items-center justify-center rounded-md bg-[#1C2333] border border-[#38BDF8]/30 text-xs font-mono-tactical font-bold text-[#38BDF8]">
                 {mod.code}
               </div>
               <div className="text-xs font-mono-tactical">
@@ -195,7 +195,7 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
             return (
               <div
                 key={mod.code}
-                className="rounded border border-[#2A3245] bg-[#13161F] transition-all overflow-hidden"
+                className="rounded-md border border-[#2A3245] bg-[#13161F] transition-all overflow-hidden"
               >
                 {/* Module Header Bar */}
                 <div
@@ -206,7 +206,7 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
                   className="flex items-center justify-between p-4 cursor-pointer hover:bg-[#181C28] transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="rounded bg-[#1E283D] px-2 py-1 font-mono-tactical text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30">
+                    <span className="rounded-md bg-[#1E283D] px-2 py-1 font-mono-tactical text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30">
                       {mod.code}
                     </span>
                     <div>
@@ -218,7 +218,7 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
                   <div className="flex items-center gap-4">
                     <div className="text-right font-mono-tactical">
                       <span className="text-sm font-bold text-slate-100">{mod.currentPercentage}%</span>
-                      <span className="ml-1.5 rounded bg-emerald-950 px-1.5 py-0.5 text-xs text-emerald-400 border border-emerald-800">
+                      <span className="ml-1.5 rounded-md bg-emerald-950 px-1.5 py-0.5 text-xs text-emerald-400 border border-emerald-800">
                         {mod.letterGrade}
                       </span>
                     </div>
@@ -237,7 +237,7 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
                           ASSESSMENT WEIGHTAGE & SCORES
                         </span>
                         {mod.components.map((comp) => (
-                          <div key={comp.id} className="rounded border border-[#2A3245] bg-[#13161F] p-2.5 flex items-center justify-between">
+                          <div key={comp.id} className="rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 flex items-center justify-between">
                             <div>
                               <span className="text-xs font-mono-tactical font-semibold text-slate-200 block">{comp.name}</span>
                               <span className="text-[10px] font-mono-tactical text-slate-400">Weight: {comp.weight}%</span>
@@ -250,7 +250,7 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
                       </div>
 
                       {/* Right: Radar Chart visualization */}
-                      <div className="rounded border border-[#2A3245] bg-[#13161F] p-3 text-center">
+                      <div className="rounded-md border border-[#2A3245] bg-[#13161F] p-3 text-center">
                         <span className="text-[10px] font-mono-tactical text-slate-400 uppercase font-semibold block mb-2">
                           6D PERFORMANCE RADAR
                         </span>
@@ -272,13 +272,13 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
             <span>"WHAT-IF" SCENARIO SIMULATOR</span>
           </h4>
 
-          <div className="rounded border border-[#38BDF8]/40 bg-[#13161F] p-4 space-y-4">
+          <div className="rounded-md border border-[#38BDF8]/30 bg-[#13161F] p-4 space-y-4">
             <div>
               <label className="block text-xs font-mono-tactical text-slate-300 mb-1">Select Module to Simulate:</label>
               <select
                 value={selectedModuleCode}
                 onChange={(e) => setSelectedModuleCode(e.target.value)}
-                className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2 text-xs font-mono-tactical text-slate-100"
+                className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs font-mono-tactical text-slate-100"
               >
                 {modules.map((m) => (
                   <option key={m.code} value={m.code}>{m.code} - {m.name}</option>
@@ -314,7 +314,7 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
             </div>
 
             {/* Simulation Result */}
-            <div className="rounded border border-[#2A3245] bg-[#0E1017] p-3 text-center space-y-1">
+            <div className="rounded-md border border-[#2A3245] bg-[#0E1017] p-3 text-center space-y-1">
               <span className="text-[10px] font-mono-tactical text-slate-400 uppercase">PROJECTED MODULE GRADE</span>
               <div className="font-mono-tactical text-2xl font-extrabold text-[#38BDF8]">
                 {activeSimPct}% ({activeSimGrade.letter})

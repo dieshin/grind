@@ -100,7 +100,7 @@ export const MeetingSlotModal: React.FC<MeetingSlotModalProps> = ({ isOpen, onCl
           <select
             value={selectedGroupId}
             onChange={(e) => setSelectedGroupId(e.target.value)}
-            className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
+            className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
           >
             {groups.map((g) => (
               <option key={g.id} value={g.id}>{g.moduleCode} — {g.projectName}</option>
@@ -114,7 +114,7 @@ export const MeetingSlotModal: React.FC<MeetingSlotModalProps> = ({ isOpen, onCl
               <button
                 key={d}
                 onClick={() => setMinDuration(d)}
-                className={`flex-1 rounded border px-2 py-1.5 text-xs font-bold transition-colors ${
+                className={`flex-1 rounded-md border px-2 py-1.5 text-xs font-bold transition-colors ${
                   minDuration === d
                     ? 'border-[#38BDF8]/60 bg-[#182235] text-[#38BDF8]'
                     : 'border-[#2A3245] bg-[#13161F] text-slate-400 hover:text-slate-200'
@@ -132,7 +132,7 @@ export const MeetingSlotModal: React.FC<MeetingSlotModalProps> = ({ isOpen, onCl
         <div className="flex items-center gap-2 flex-wrap text-[11px] text-slate-400">
           <Users className="h-3.5 w-3.5 text-[#38BDF8]" />
           {selectedGroup.members.map((m) => (
-            <span key={m.id} className="rounded bg-[#13161F] border border-[#2A3245] px-1.5 py-0.5">
+            <span key={m.id} className="rounded-md bg-[#13161F] border border-[#2A3245] px-1.5 py-0.5">
               {m.avatar} {m.name.replace(' (You)', '')}
             </span>
           ))}
@@ -141,7 +141,7 @@ export const MeetingSlotModal: React.FC<MeetingSlotModalProps> = ({ isOpen, onCl
 
       {/* Best pick */}
       {bestSlot && (
-        <div className="rounded border border-emerald-700/60 bg-emerald-950/40 p-3 flex items-center gap-3">
+        <div className="rounded-md border border-emerald-700/60 bg-emerald-950/40 p-3 flex items-center gap-3">
           <Star className="h-5 w-5 text-emerald-400 shrink-0" />
           <div className="text-xs">
             <span className="font-bold text-emerald-300 block uppercase">
@@ -159,7 +159,7 @@ export const MeetingSlotModal: React.FC<MeetingSlotModalProps> = ({ isOpen, onCl
         {DAYS.map((day) => {
           const daySlots = freeSlots.filter((s) => s.day === day);
           return (
-            <div key={day} className="rounded border border-[#2A3245] bg-[#13161F] p-3">
+            <div key={day} className="rounded-md border border-[#2A3245] bg-[#13161F] p-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1.5">{day}</span>
               {daySlots.length === 0 ? (
                 <span className="text-[11px] text-slate-500">No common window of {minDuration}+ minutes.</span>
@@ -170,7 +170,7 @@ export const MeetingSlotModal: React.FC<MeetingSlotModalProps> = ({ isOpen, onCl
                     return (
                       <span
                         key={i}
-                        className={`rounded px-2 py-1 text-[11px] font-bold border ${
+                        className={`rounded-md px-2 py-1 text-[11px] font-bold border ${
                           isBest
                             ? 'border-emerald-700 bg-emerald-950/60 text-emerald-300'
                             : 'border-[#38BDF8]/30 bg-[#182030] text-[#38BDF8]'

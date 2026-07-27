@@ -171,7 +171,7 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClos
           <button
             key={tab.id}
             onClick={() => { setActiveTab(tab.id); setFlipped(false); }}
-            className={`flex items-center gap-1.5 rounded border px-3 py-1.5 text-xs font-bold transition-colors ${
+            className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-bold transition-colors ${
               activeTab === tab.id
                 ? 'border-[#38BDF8]/60 bg-[#182235] text-[#38BDF8]'
                 : 'border-[#2A3245] bg-[#13161F] text-slate-400 hover:text-slate-200'
@@ -195,7 +195,7 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClos
           <div className="space-y-3">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>
-                <span className="rounded bg-[#1E283D] px-1.5 py-0.5 font-bold text-[#38BDF8] border border-[#38BDF8]/30 mr-1.5">
+                <span className="rounded-md bg-[#1E283D] px-1.5 py-0.5 font-bold text-[#38BDF8] border border-[#38BDF8]/30 mr-1.5">
                   {currentDeck?.moduleCode}
                 </span>
                 {currentDeck?.title}
@@ -205,7 +205,7 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClos
 
             <div
               onClick={() => setFlipped((f) => !f)}
-              className="rounded border border-[#38BDF8]/40 bg-[#13161F] p-6 min-h-[160px] flex flex-col items-center justify-center text-center cursor-pointer hover:bg-[#161A26] transition-colors select-none"
+              className="rounded-md border border-[#38BDF8]/30 bg-[#13161F] p-6 min-h-[160px] flex flex-col items-center justify-center text-center cursor-pointer hover:bg-[#161A26] transition-colors select-none"
             >
               <span className="text-[10px] font-bold text-slate-500 uppercase mb-2">
                 {flipped ? 'ANSWER' : 'QUESTION — tap card to flip'}
@@ -219,21 +219,21 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClos
               <div className="grid grid-cols-3 gap-2">
                 <button
                   onClick={() => handleGrade('again')}
-                  className="rounded border border-red-800 bg-red-950/50 px-3 py-2.5 text-xs font-bold text-red-400 hover:bg-red-950"
+                  className="rounded-md border border-red-800 bg-red-950/50 px-3 py-2.5 text-xs font-bold text-red-400 hover:bg-red-950"
                 >
                   AGAIN
                   <span className="block text-[9px] font-normal text-slate-500">back in 10 min</span>
                 </button>
                 <button
                   onClick={() => handleGrade('good')}
-                  className="rounded border border-[#38BDF8]/50 bg-[#182235] px-3 py-2.5 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45]"
+                  className="rounded-md border border-[#38BDF8]/50 bg-[#182235] px-3 py-2.5 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45]"
                 >
                   GOOD
                   <span className="block text-[9px] font-normal text-slate-500">spaced ahead</span>
                 </button>
                 <button
                   onClick={() => handleGrade('easy')}
-                  className="rounded border border-emerald-800 bg-emerald-950/50 px-3 py-2.5 text-xs font-bold text-emerald-400 hover:bg-emerald-950"
+                  className="rounded-md border border-emerald-800 bg-emerald-950/50 px-3 py-2.5 text-xs font-bold text-emerald-400 hover:bg-emerald-950"
                 >
                   EASY
                   <span className="block text-[9px] font-normal text-slate-500">long interval</span>
@@ -256,7 +256,7 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClos
             {totalCards === 0 && (
               <button
                 onClick={handleLoadSeedDeck}
-                className="rounded border border-[#38BDF8]/60 bg-[#182235] px-3 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45]"
+                className="rounded-md border border-[#38BDF8]/60 bg-[#182235] px-3 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45]"
               >
                 LOAD C235 SAMPLE DECK
               </button>
@@ -275,10 +275,10 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClos
               const due = deck.cards.filter((c) => new Date(c.dueISO).getTime() <= Date.now()).length;
               const mastered = deck.cards.filter((c) => c.intervalDays >= 7).length;
               return (
-                <div key={deck.id} className="rounded border border-[#2A3245] bg-[#13161F] p-3.5 flex items-center justify-between gap-3">
+                <div key={deck.id} className="rounded-md border border-[#2A3245] bg-[#13161F] p-3.5 flex items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-[#1E283D] px-1.5 py-0.5 text-[10px] font-bold text-[#38BDF8] border border-[#38BDF8]/30">
+                      <span className="rounded-md bg-[#1E283D] px-1.5 py-0.5 text-[10px] font-bold text-[#38BDF8] border border-[#38BDF8]/30">
                         {deck.moduleCode}
                       </span>
                       <span className="text-xs font-bold text-slate-100">{deck.title}</span>
@@ -310,7 +310,7 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClos
               type="text"
               value={genModule}
               onChange={(e) => setGenModule(e.target.value.toUpperCase())}
-              className="w-32 rounded border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
+              className="w-32 rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
               placeholder="C235"
             />
           </div>
@@ -322,13 +322,13 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClos
               value={genText}
               onChange={(e) => setGenText(e.target.value)}
               rows={6}
-              className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2.5 text-xs text-slate-100 leading-relaxed resize-none"
+              className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2.5 text-xs text-slate-100 leading-relaxed resize-none"
               placeholder="e.g. Today we covered RSA key exchange. The main problem it solves is sharing a secret over an insecure channel..."
             />
           </div>
 
           {genError && (
-            <div className="rounded border border-amber-800 bg-amber-950/40 p-2.5 flex items-start gap-2 text-[11px] text-amber-300">
+            <div className="rounded-md border border-amber-800 bg-amber-950/40 p-2.5 flex items-start gap-2 text-[11px] text-amber-300">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
               <span>{genError}</span>
             </div>
@@ -338,14 +338,14 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClos
             <button
               onClick={handleGenerate}
               disabled={isGenerating}
-              className="flex items-center gap-1.5 rounded border border-[#38BDF8]/60 bg-[#182235] px-3.5 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45] disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-md border border-[#38BDF8]/60 bg-[#182235] px-3.5 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45] disabled:opacity-50"
             >
               {isGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               <span>{isGenerating ? 'GENERATING…' : 'GENERATE CARDS WITH AI'}</span>
             </button>
             <button
               onClick={handleLoadSeedDeck}
-              className="flex items-center gap-1.5 rounded border border-[#2A3245] bg-[#13161F] px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-[#38BDF8] hover:border-[#38BDF8]/40"
+              className="flex items-center gap-1.5 rounded-md border border-[#2A3245] bg-[#13161F] px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-[#38BDF8] hover:border-[#38BDF8]/30"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>LOAD OFFLINE SAMPLE DECK</span>

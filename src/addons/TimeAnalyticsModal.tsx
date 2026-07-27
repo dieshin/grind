@@ -93,7 +93,7 @@ export const TimeAnalyticsModal: React.FC<TimeAnalyticsModalProps> = ({ isOpen, 
       maxWidthClass="max-w-2xl"
     >
       {/* Session logger */}
-      <div className="rounded border border-[#38BDF8]/40 bg-[#13161F] p-3.5 space-y-2.5">
+      <div className="rounded-md border border-[#38BDF8]/30 bg-[#13161F] p-3.5 space-y-2.5">
         <div className="flex items-center gap-2 text-xs font-bold text-[#38BDF8]">
           <Timer className="h-4 w-4" />
           <span>LOG A STUDY SESSION</span>
@@ -104,7 +104,7 @@ export const TimeAnalyticsModal: React.FC<TimeAnalyticsModalProps> = ({ isOpen, 
             <select
               value={activeModule}
               onChange={(e) => setLogModule(e.target.value)}
-              className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
+              className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
             >
               {moduleCodes.map((code) => (
                 <option key={code} value={code}>{code}</option>
@@ -119,19 +119,19 @@ export const TimeAnalyticsModal: React.FC<TimeAnalyticsModalProps> = ({ isOpen, 
               max={480}
               value={logMinutes}
               onChange={(e) => setLogMinutes(Math.max(5, Math.min(480, Number(e.target.value) || 5)))}
-              className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
+              className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs text-slate-100"
             />
           </div>
           <button
             onClick={() => handleLog(logMinutes)}
-            className="flex items-center gap-1 rounded border border-[#38BDF8]/60 bg-[#182235] px-3 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45]"
+            className="flex items-center gap-1 rounded-md border border-[#38BDF8]/60 bg-[#182235] px-3 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>LOG</span>
           </button>
           <button
             onClick={() => handleLog(25)}
-            className="rounded border border-[#2A3245] bg-[#13161F] px-3 py-2 text-xs font-bold text-slate-300 hover:text-[#38BDF8] hover:border-[#38BDF8]/40"
+            className="rounded-md border border-[#2A3245] bg-[#13161F] px-3 py-2 text-xs font-bold text-slate-300 hover:text-[#38BDF8] hover:border-[#38BDF8]/30"
             title="Quick-log one 25-minute Pomodoro"
           >
             +25M POMODORO
@@ -140,7 +140,7 @@ export const TimeAnalyticsModal: React.FC<TimeAnalyticsModalProps> = ({ isOpen, 
       </div>
 
       {/* Per-module bars: logged vs estimated remaining */}
-      <div className="rounded border border-[#2A3245] bg-[#13161F] p-3.5 space-y-3">
+      <div className="rounded-md border border-[#2A3245] bg-[#13161F] p-3.5 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold text-slate-400 uppercase">ACTUAL VS ESTIMATED (PER MODULE)</span>
           <div className="flex items-center gap-3 text-[10px] text-slate-400">
@@ -180,7 +180,7 @@ export const TimeAnalyticsModal: React.FC<TimeAnalyticsModalProps> = ({ isOpen, 
       </div>
 
       {/* 7-day rhythm */}
-      <div className="rounded border border-[#2A3245] bg-[#13161F] p-3.5">
+      <div className="rounded-md border border-[#2A3245] bg-[#13161F] p-3.5">
         <span className="text-[10px] font-bold text-slate-400 uppercase block mb-2">LAST 7 DAYS RHYTHM</span>
         <div className="flex items-end gap-1.5 h-20">
           {stats.last7.map((d, i) => (
@@ -198,7 +198,7 @@ export const TimeAnalyticsModal: React.FC<TimeAnalyticsModalProps> = ({ isOpen, 
 
       {/* Recent log */}
       {sessions.length > 0 && (
-        <div className="rounded border border-[#2A3245] bg-[#13161F] p-3.5 space-y-1.5">
+        <div className="rounded-md border border-[#2A3245] bg-[#13161F] p-3.5 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold text-slate-400 uppercase">RECENT SESSIONS</span>
             <button

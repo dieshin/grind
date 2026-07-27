@@ -258,9 +258,9 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
     <div className="space-y-6 font-mono-tactical">
       
       {/* Top Controls: Group Selector & View Tabs */}
-      <div className="rounded border border-[#38BDF8]/40 bg-[#13161F] p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="rounded-md border border-[#38BDF8]/30 bg-[#13161F] p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded bg-[#1C2538] border border-[#38BDF8]/40 text-[#38BDF8]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#1C2538] border border-[#38BDF8]/30 text-[#38BDF8]">
             <Users className="h-5 w-5" />
           </div>
           <div>
@@ -269,7 +269,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
               <select
                 value={selectedGroupId}
                 onChange={(e) => setSelectedGroupId(e.target.value)}
-                className="rounded border border-[#2A3245] bg-[#0E1017] p-1.5 text-xs font-bold text-slate-100 focus:border-[#38BDF8]"
+                className="rounded-md border border-[#2A3245] bg-[#0E1017] p-1.5 text-xs font-bold text-slate-100 focus:border-[#38BDF8]"
               >
                 {groups.map((g) => (
                   <option key={g.id} value={g.id}>{g.moduleCode} — {g.projectName}</option>
@@ -278,7 +278,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
 
               <button
                 onClick={() => setShowNewProjectModal(true)}
-                className="flex items-center gap-1 rounded bg-[#1E283D] px-2.5 py-1.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/40 hover:bg-[#2A3855] transition-all"
+                className="flex items-center gap-1 rounded-md bg-[#1E283D] px-2.5 py-1.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30 hover:bg-[#2A3855] transition-all"
                 title="Add a new project with its own Group Chat & Kanban board"
               >
                 <FolderPlus className="h-3.5 w-3.5" />
@@ -293,12 +293,12 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
 
         {/* View Switcher: Kanban vs Group Chat */}
         <div className="flex items-center gap-2 w-full md:w-auto">
-          <div className="flex rounded bg-[#0E1017] p-1 border border-[#2A3245] flex-1 md:flex-initial">
+          <div className="flex rounded-md bg-[#0E1017] p-1 border border-[#2A3245] flex-1 md:flex-initial">
             <button
               onClick={() => setActiveTab('kanban')}
-              className={`flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-xs font-bold transition-all ${
+              className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
                 activeTab === 'kanban'
-                  ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/40'
+                  ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/30'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -307,9 +307,9 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
             </button>
             <button
               onClick={() => setActiveTab('chat')}
-              className={`flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-xs font-bold transition-all relative ${
+              className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-all relative ${
                 activeTab === 'chat'
-                  ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/40'
+                  ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/30'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -323,7 +323,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
 
           <button
             onClick={() => setShowAiModal(true)}
-            className="flex items-center gap-1.5 rounded border border-[#38BDF8]/60 bg-[#1E283D] px-3 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#2A3958] transition-all"
+            className="flex items-center gap-1.5 rounded-md border border-[#38BDF8]/60 bg-[#1E283D] px-3 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#2A3958] transition-all"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" />
             <span className="hidden sm:inline">AI DELEGATE BRIEFS</span>
@@ -332,7 +332,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
       </div>
 
       {/* Team Roster Strip */}
-      <div className="rounded border border-[#2A3245] bg-[#0E1017] p-3 space-y-2">
+      <div className="rounded-md border border-[#2A3245] bg-[#0E1017] p-3 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[10px] text-slate-400 uppercase font-semibold block">
             TEAM MEMBERS & ROLES ({activeGroup.members.length} SYNCED)
@@ -346,8 +346,8 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
         
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {activeGroup.members.map((member) => (
-            <div key={member.id} className="rounded border border-[#2A3245] bg-[#13161F] p-2.5 flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[#182032] border border-[#38BDF8]/30 text-xs font-bold text-[#38BDF8]">
+            <div key={member.id} className="rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 flex items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#182032] border border-[#38BDF8]/30 text-xs font-bold text-[#38BDF8]">
                 {member.avatar}
               </div>
               <div className="overflow-hidden">
@@ -369,7 +369,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
             <span className="text-xs text-slate-400 font-bold">TASK BOARD ({activeGroup.tasks.length} TOTAL)</span>
             <button
               onClick={() => setShowTaskModal(true)}
-              className="flex items-center gap-1 rounded border border-slate-700 bg-[#181B26] px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800"
+              className="flex items-center gap-1 rounded-md border border-slate-700 bg-[#181B26] px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>ADD TASK</span>
@@ -381,14 +381,14 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
               const colTasks = activeGroup.tasks.filter((t) => t.status === col.id);
 
               return (
-                <div key={col.id} className="rounded border border-[#2A3245] bg-[#13161F] p-3 space-y-3 min-h-[350px]">
+                <div key={col.id} className="rounded-md border border-[#2A3245] bg-[#13161F] p-3 space-y-3 min-h-[350px]">
                   
                   {/* Column Header */}
                   <div className={`flex items-center justify-between border-b-2 pb-2 ${col.color}`}>
                     <span className="text-xs font-bold text-slate-200 uppercase">
                       {col.label}
                     </span>
-                    <span className="rounded bg-[#1E2638] px-1.5 py-0.5 text-[10px] text-[#38BDF8] font-bold">
+                    <span className="rounded-md bg-[#1E2638] px-1.5 py-0.5 text-[10px] text-[#38BDF8] font-bold">
                       {colTasks.length}
                     </span>
                   </div>
@@ -403,10 +403,10 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
                       colTasks.map((task) => (
                         <div
                           key={task.id}
-                          className="rounded border border-[#2A3245] bg-[#0E1017] p-3 space-y-2 shadow-sm hover:border-slate-700 transition-all"
+                          className="rounded-md border border-[#2A3245] bg-[#0E1017] p-3 space-y-2 shadow-sm hover:border-slate-700 transition-all"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="rounded bg-[#182030] px-1.5 py-0.5 text-[9px] font-bold text-[#38BDF8] border border-[#38BDF8]/30 uppercase">
+                            <span className="rounded-md bg-[#182030] px-1.5 py-0.5 text-[9px] font-bold text-[#38BDF8] border border-[#38BDF8]/30 uppercase">
                               {task.assigneeRole}
                             </span>
                             <span className="text-[10px] text-slate-400">
@@ -432,7 +432,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
                               {col.id !== 'backlog' && (
                                 <button
                                   onClick={() => handleMoveTaskStatus(task.id, col.id === 'done' ? 'review' : col.id === 'review' ? 'in_progress' : 'backlog')}
-                                  className="px-1.5 py-0.5 rounded bg-[#181B26] hover:bg-[#202535] text-slate-300"
+                                  className="px-1.5 py-0.5 rounded-md bg-[#181B26] hover:bg-[#202535] text-slate-300"
                                   title="Move Left"
                                 >
                                   ←
@@ -441,7 +441,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
                               {col.id !== 'done' && (
                                 <button
                                   onClick={() => handleMoveTaskStatus(task.id, col.id === 'backlog' ? 'in_progress' : col.id === 'in_progress' ? 'review' : 'done')}
-                                  className="px-1.5 py-0.5 rounded bg-[#1E283D] text-[#38BDF8] hover:bg-[#2A3855]"
+                                  className="px-1.5 py-0.5 rounded-md bg-[#1E283D] text-[#38BDF8] hover:bg-[#2A3855]"
                                   title="Move Right"
                                 >
                                   →
@@ -464,18 +464,18 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
 
       {/* TAB 2: GROUP CHAT & LECTURER MONITORING */}
       {activeTab === 'chat' && (
-        <div className="rounded border border-[#2A3245] bg-[#13161F] p-4 space-y-4">
+        <div className="rounded-md border border-[#2A3245] bg-[#13161F] p-4 space-y-4">
           
           {/* Lecturer Observer Control Banner */}
-          <div className="rounded border border-[#38BDF8]/40 bg-[#0E1017] p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="rounded-md border border-[#38BDF8]/30 bg-[#0E1017] p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded bg-emerald-950 border border-emerald-700/60 text-emerald-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-950 border border-emerald-700/60 text-emerald-400">
                 <Eye className="h-4 w-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-slate-100">LECTURER PARTICIPATION MONITORING</span>
-                  <span className={`px-2 py-0.5 text-[9px] font-bold rounded ${
+                  <span className={`px-2 py-0.5 text-[9px] font-bold rounded-md ${
                     activeGroup.lecturerMonitored ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-amber-950 text-amber-300 border border-amber-800'
                   }`}>
                     {activeGroup.lecturerMonitored ? 'MONITORING ACTIVE' : 'PRIVATE STUDENT CHAT'}
@@ -490,7 +490,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={handleToggleLecturerMonitor}
-                className={`rounded px-3 py-1.5 text-xs font-bold transition-all border ${
+                className={`rounded-md px-3 py-1.5 text-xs font-bold transition-all border ${
                   activeGroup.lecturerMonitored
                     ? 'bg-amber-950/60 text-amber-300 border-amber-700/60 hover:bg-amber-900'
                     : 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60 hover:bg-emerald-900'
@@ -502,7 +502,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
               {activeGroup.lecturerMonitored && (
                 <button
                   onClick={handleSimulateLecturerMarking}
-                  className="rounded bg-[#1E283D] px-3 py-1.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/40 hover:bg-[#2A3958]"
+                  className="rounded-md bg-[#1E283D] px-3 py-1.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30 hover:bg-[#2A3958]"
                   title="Simulate lecturer reviewing teamwork & adding participation marks"
                 >
                   <Award className="h-3.5 w-3.5 inline mr-1" />
@@ -513,18 +513,18 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
           </div>
 
           {/* Chat Messages Feed */}
-          <div className="space-y-3 max-h-[400px] overflow-y-auto p-2 bg-[#0E1017] rounded border border-[#2A3245]">
+          <div className="space-y-3 max-h-[400px] overflow-y-auto p-2 bg-[#0E1017] rounded-md border border-[#2A3245]">
             {(activeGroup.chatMessages || []).length === 0 ? (
               <p className="text-xs text-slate-500 text-center py-10">No messages in project group chat yet. Send a message below!</p>
             ) : (
               activeGroup.chatMessages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`p-3 rounded border space-y-1.5 ${
+                  className={`p-3 rounded-md border space-y-1.5 ${
                     msg.isLecturer
                       ? 'bg-emerald-950/40 border-emerald-700/60 text-slate-100'
                       : msg.senderName.includes("You")
-                      ? 'bg-[#182236] border-[#38BDF8]/40 text-slate-100 ml-6 sm:ml-12'
+                      ? 'bg-[#182236] border-[#38BDF8]/30 text-slate-100 ml-6 sm:ml-12'
                       : 'bg-[#13161F] border-[#2A3245] text-slate-200 mr-6 sm:mr-12'
                   }`}
                 >
@@ -541,7 +541,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
                   <p className="text-xs leading-relaxed">{msg.content}</p>
 
                   {msg.gradedPoint && (
-                    <div className="inline-flex items-center gap-1.5 rounded bg-emerald-900/80 px-2 py-0.5 text-[10px] font-bold text-emerald-200 border border-emerald-600/80">
+                    <div className="inline-flex items-center gap-1.5 rounded-md bg-emerald-900/80 px-2 py-0.5 text-[10px] font-bold text-emerald-200 border border-emerald-600/80">
                       <Check className="h-3 w-3 text-emerald-400" />
                       <span>{msg.gradedPoint}</span>
                     </div>
@@ -558,12 +558,12 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Type team update or question for lecturer..."
-              className="flex-1 rounded border border-[#2A3245] bg-[#0E1017] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+              className="flex-1 rounded-md border border-[#2A3245] bg-[#0E1017] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
             />
             <button
               type="submit"
               disabled={!chatInput.trim()}
-              className="flex items-center gap-1.5 rounded bg-[#1E283D] px-4 py-2.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/40 hover:bg-[#2A3958] disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-md bg-[#1E283D] px-4 py-2.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30 hover:bg-[#2A3958] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
               <span>SEND</span>
@@ -576,7 +576,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
       {/* AI Role Delegation Modal */}
       {showAiModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-md border border-[#38BDF8]/40 bg-[#0E1017] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-md border border-[#38BDF8]/30 bg-[#0E1017] p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-[#2A3245] pb-3">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
                 <Sparkles className="h-4 w-4 text-[#38BDF8]" />
@@ -596,11 +596,11 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
               onChange={(e) => setBriefInput(e.target.value)}
               placeholder="e.g. Build a campus logistics web app with React frontend, Express API backend, slide deck for 5-min presentation, and 10 user interview summaries..."
               rows={5}
-              className="w-full rounded border border-[#2A3245] bg-[#13161F] p-3 text-xs text-slate-100 placeholder-slate-600 focus:border-[#38BDF8] focus:outline-none"
+              className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-3 text-xs text-slate-100 placeholder-slate-600 focus:border-[#38BDF8] focus:outline-none"
             />
 
             {aiError && (
-              <div className="flex items-center gap-2 rounded border border-red-900/60 bg-red-950/40 p-2 text-xs text-red-300">
+              <div className="flex items-center gap-2 rounded-md border border-red-900/60 bg-red-950/40 p-2 text-xs text-red-300">
                 <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
                 <span>{aiError}</span>
               </div>
@@ -609,7 +609,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
             <button
               onClick={handleAiDelegate}
               disabled={isDelegating || !briefInput.trim()}
-              className="w-full flex items-center justify-center gap-2 rounded border border-[#38BDF8]/60 bg-[#1E283D] py-2.5 text-xs font-bold text-[#38BDF8] hover:bg-[#2A3855] disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 rounded-md border border-[#38BDF8]/60 bg-[#1E283D] py-2.5 text-xs font-bold text-[#38BDF8] hover:bg-[#2A3855] disabled:opacity-50"
             >
               {isDelegating ? (
                 <>
@@ -643,7 +643,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="e.g. Draft 6D problem statement slide"
-                className="w-full rounded border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100"
+                className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100"
               />
             </div>
 
@@ -652,7 +652,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
               <select
                 value={newAssignee}
                 onChange={(e) => setNewAssignee(e.target.value)}
-                className="w-full rounded border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100"
+                className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100"
               >
                 {activeGroup.members.map((m) => (
                   <option key={m.id} value={m.name}>{m.name} ({m.role})</option>
@@ -662,7 +662,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
 
             <button
               type="submit"
-              className="w-full rounded bg-[#1E283D] py-2 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/40 hover:bg-[#2A3855]"
+              className="w-full rounded-md bg-[#1E283D] py-2 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30 hover:bg-[#2A3855]"
             >
               ADD TO BACKLOG
             </button>
@@ -673,7 +673,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
       {/* New Project & Isolated GC Modal */}
       {showNewProjectModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-          <form onSubmit={handleCreateProject} className="w-full max-w-md rounded-md border border-[#38BDF8]/40 bg-[#0E1017] p-5 shadow-2xl space-y-3.5">
+          <form onSubmit={handleCreateProject} className="w-full max-w-md rounded-md border border-[#38BDF8]/30 bg-[#0E1017] p-5 shadow-2xl space-y-3.5">
             <div className="flex items-center justify-between border-b border-[#2A3245] pb-2.5">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
                 <FolderPlus className="h-4 w-4 text-[#38BDF8]" />
@@ -692,7 +692,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
                 onChange={(e) => setNewProjectModule(e.target.value)}
                 placeholder="e.g. C335"
                 required
-                className="w-full rounded border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8]"
+                className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8]"
               />
             </div>
 
@@ -704,7 +704,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
                 onChange={(e) => setNewProjectName(e.target.value)}
                 placeholder="e.g. Mobile UX Prototype for RP Library"
                 required
-                className="w-full rounded border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8]"
+                className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8]"
               />
             </div>
 
@@ -715,17 +715,17 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
                 value={newProjectLecturer}
                 onChange={(e) => setNewProjectLecturer(e.target.value)}
                 placeholder="e.g. Dr. Raymond Wong"
-                className="w-full rounded border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8]"
+                className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8]"
               />
             </div>
 
-            <div className="flex items-center gap-2 rounded bg-[#13161F] p-2.5 border border-[#2A3245]">
+            <div className="flex items-center gap-2 rounded-md bg-[#13161F] p-2.5 border border-[#2A3245]">
               <input
                 type="checkbox"
                 id="lecMonitored"
                 checked={newProjectMonitored}
                 onChange={(e) => setNewProjectMonitored(e.target.checked)}
-                className="rounded accent-[#38BDF8]"
+                className="rounded-md accent-[#38BDF8]"
               />
               <label htmlFor="lecMonitored" className="text-xs text-slate-200 font-semibold cursor-pointer">
                 Add lecturer to Group Chat for participation marks (+2)
@@ -738,7 +738,7 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
 
             <button
               type="submit"
-              className="w-full rounded bg-[#1E283D] py-2.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/50 hover:bg-[#2A3855] transition-all"
+              className="w-full rounded-md bg-[#1E283D] py-2.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/50 hover:bg-[#2A3855] transition-all"
             >
               INITIALIZE PROJECT & OPEN GC
             </button>

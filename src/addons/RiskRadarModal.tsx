@@ -113,16 +113,16 @@ export const RiskRadarModal: React.FC<RiskRadarModalProps> = ({ isOpen, onClose,
           {risks.map((r) => {
             const style = levelStyle(r.level);
             return (
-              <div key={r.taskId} className={`rounded border ${style.border} bg-[#13161F] p-3.5 space-y-2`}>
+              <div key={r.taskId} className={`rounded-md border ${style.border} bg-[#13161F] p-3.5 space-y-2`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <div className="mt-0.5">{style.icon}</div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="rounded bg-[#1E283D] px-1.5 py-0.5 text-[10px] font-bold text-[#38BDF8] border border-[#38BDF8]/30">
+                        <span className="rounded-md bg-[#1E283D] px-1.5 py-0.5 text-[10px] font-bold text-[#38BDF8] border border-[#38BDF8]/30">
                           {r.moduleCode}
                         </span>
-                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold border ${style.chip}`}>
+                        <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold border ${style.chip}`}>
                           {r.level}
                         </span>
                         <span className="text-[10px] text-slate-400 font-bold">{fmtCountdown(r.hoursLeft)}</span>

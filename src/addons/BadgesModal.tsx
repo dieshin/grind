@@ -107,9 +107,9 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, profi
       maxWidthClass="max-w-2xl"
     >
       {/* Streak freeze vault */}
-      <div className="rounded border border-[#38BDF8]/40 bg-[#13161F] p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-md border border-[#38BDF8]/30 bg-[#13161F] p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded bg-[#12233A] border border-[#38BDF8]/40 text-[#38BDF8]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#12233A] border border-[#38BDF8]/30 text-[#38BDF8]">
             <Snowflake className="h-5 w-5" />
           </div>
           <div>
@@ -124,7 +124,7 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, profi
         <button
           onClick={handleClaimFreeze}
           disabled={!canClaimFreeze}
-          className="rounded border border-[#38BDF8]/60 bg-[#182235] px-3 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45] disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-md border border-[#38BDF8]/60 bg-[#182235] px-3 py-2 text-xs font-bold text-[#38BDF8] hover:bg-[#1E2B45] disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {canClaimFreeze ? 'CLAIM WEEKLY FREEZE' : 'NEXT CLAIM LOCKED'}
         </button>
@@ -137,7 +137,7 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, profi
           return (
             <div
               key={badge.id}
-              className={`rounded border p-3 text-center space-y-1.5 transition-all ${
+              className={`rounded-md border p-3 text-center space-y-1.5 transition-all ${
                 state.unlocked
                   ? 'border-[#38BDF8]/50 bg-[#12233A] heat-glow-cyan-subtle'
                   : 'border-[#2A3245] bg-[#13161F] opacity-60'

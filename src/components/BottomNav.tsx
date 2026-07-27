@@ -46,9 +46,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <button
               key={tab.id}
               onClick={() => onSelectTab(tab.id)}
-              className={`relative flex flex-1 flex-col items-center justify-center rounded py-1.5 px-2 transition-all font-mono-tactical ${
+              className={`relative flex flex-1 flex-col items-center justify-center rounded-md py-1.5 px-2 transition-all font-mono-tactical ${
                 isActive
-                  ? 'bg-[#182235] text-[#38BDF8] border border-[#38BDF8]/40 shadow-sm'
+                  ? 'bg-[#182235] text-[#38BDF8] border border-[#38BDF8]/30 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-[#13161F]'
               }`}
             >

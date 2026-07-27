@@ -60,7 +60,7 @@ export const GpaForecastModal: React.FC<GpaForecastModalProps> = ({ isOpen, onCl
       maxWidthClass="max-w-3xl"
     >
       {/* Headline projection */}
-      <div className="rounded border border-[#38BDF8]/40 bg-[#13161F] p-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-md border border-[#38BDF8]/30 bg-[#13161F] p-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-[10px] text-slate-400 uppercase block">PROJECTED SEMESTER GPA</span>
           <span className="text-3xl font-extrabold text-[#38BDF8]">{forecast.semGpa.toFixed(2)}</span>
@@ -79,10 +79,10 @@ export const GpaForecastModal: React.FC<GpaForecastModalProps> = ({ isOpen, onCl
         {forecast.perModule.map(({ mod, pct, grade }) => {
           const pendingComps = mod.components.filter((c) => c.score === null);
           return (
-            <div key={mod.code} className="rounded border border-[#2A3245] bg-[#13161F] p-3.5 space-y-2.5">
+            <div key={mod.code} className="rounded-md border border-[#2A3245] bg-[#13161F] p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="rounded bg-[#1E283D] px-2 py-1 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30">
+                  <span className="rounded-md bg-[#1E283D] px-2 py-1 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30">
                     {mod.code}
                   </span>
                   <div>
@@ -92,7 +92,7 @@ export const GpaForecastModal: React.FC<GpaForecastModalProps> = ({ isOpen, onCl
                 </div>
                 <div className="text-right shrink-0">
                   <span className="text-sm font-extrabold text-slate-100">{pct.toFixed(1)}%</span>
-                  <span className="ml-1.5 rounded bg-emerald-950 px-1.5 py-0.5 text-xs text-emerald-400 border border-emerald-800">
+                  <span className="ml-1.5 rounded-md bg-emerald-950 px-1.5 py-0.5 text-xs text-emerald-400 border border-emerald-800">
                     {grade.letter}
                   </span>
                   <span className="block text-[10px] text-slate-400">{grade.point.toFixed(1)} pts × {mod.creditUnits} CU</span>

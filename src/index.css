@@ -11,6 +11,13 @@
     --text-muted: #94A3B8;
   }
 
+  /* Interactive elements should invite the click (Tailwind v4 preflight
+     defaults buttons to cursor: default) */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
   body {
     background-color: #0A0C10;
     color: #F8FAFC;
@@ -49,12 +56,12 @@
 
 /* Heat / Charge Glow Effects for high streak states */
 .heat-glow-cyan {
-  box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
-  border-color: rgba(56, 189, 248, 0.6) !important;
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.5) !important;
 }
 
 .heat-glow-cyan-subtle {
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.12);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.08);
 }
 
 .scanline-overlay {

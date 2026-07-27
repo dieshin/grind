@@ -53,9 +53,9 @@ export const AddonsHub: React.FC<AddonsHubProps> = ({ tasks, modules, groups, pr
             <button
               key={l.id}
               onClick={() => handleLaunch(l.id)}
-              className="flex items-center gap-2.5 rounded border border-[#38BDF8]/40 bg-[#0E1017]/95 backdrop-blur-md px-3 py-2 text-left shadow-xl hover:border-[#38BDF8] hover:bg-[#13161F] transition-all"
+              className="flex items-center gap-2.5 rounded-md border border-[#38BDF8]/30 bg-[#0E1017]/95 backdrop-blur-md px-3 py-2 text-left shadow-xl hover:border-[#38BDF8] hover:bg-[#13161F] transition-all"
             >
-              <div className="relative flex h-7 w-7 items-center justify-center rounded bg-[#182030] border border-[#38BDF8]/40 text-[#38BDF8]">
+              <div className="relative flex h-7 w-7 items-center justify-center rounded-md bg-[#182030] border border-[#38BDF8]/30 text-[#38BDF8]">
                 {l.icon}
                 {l.alert !== undefined && (
                   <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-0.5 text-[9px] font-black text-black">

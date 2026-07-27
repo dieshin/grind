@@ -145,7 +145,7 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs font-mono-tactical">
-      <div className="w-full max-w-2xl rounded-lg border border-[#38BDF8]/40 bg-[#0E1017] p-5 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-2xl rounded-lg border border-[#38BDF8]/30 bg-[#0E1017] p-5 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
         
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#2A3245] pb-3">
@@ -176,24 +176,24 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
               <div className="flex gap-1.5 mt-2">
                 <button
                   onClick={() => setMode('work')}
-                  className={`flex-1 rounded py-1 text-[11px] font-bold transition-all ${
-                    timerMode === 'work' ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/40' : 'bg-[#0E1017] text-slate-400'
+                  className={`flex-1 rounded-md py-1 text-[11px] font-bold transition-all ${
+                    timerMode === 'work' ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/30' : 'bg-[#0E1017] text-slate-400'
                   }`}
                 >
                   25M FOCUS
                 </button>
                 <button
                   onClick={() => setMode('shortBreak')}
-                  className={`flex-1 rounded py-1 text-[11px] font-bold transition-all ${
-                    timerMode === 'shortBreak' ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/40' : 'bg-[#0E1017] text-slate-400'
+                  className={`flex-1 rounded-md py-1 text-[11px] font-bold transition-all ${
+                    timerMode === 'shortBreak' ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/30' : 'bg-[#0E1017] text-slate-400'
                   }`}
                 >
                   5M BREAK
                 </button>
                 <button
                   onClick={() => setMode('longBreak')}
-                  className={`flex-1 rounded py-1 text-[11px] font-bold transition-all ${
-                    timerMode === 'longBreak' ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/40' : 'bg-[#0E1017] text-slate-400'
+                  className={`flex-1 rounded-md py-1 text-[11px] font-bold transition-all ${
+                    timerMode === 'longBreak' ? 'bg-[#1E283D] text-[#38BDF8] border border-[#38BDF8]/30' : 'bg-[#0E1017] text-slate-400'
                   }`}
                 >
                   15M REST
@@ -202,7 +202,7 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
             </div>
 
             {/* Timer Display */}
-            <div className="text-center py-2 bg-[#0E1017] rounded border border-[#2A3245]">
+            <div className="text-center py-2 bg-[#0E1017] rounded-md border border-[#2A3245]">
               <div className="text-3xl font-black text-slate-100 tracking-widest">
                 {formatTime(timeLeft)}
               </div>
@@ -215,14 +215,14 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
             <div className="flex gap-2">
               <button
                 onClick={() => setIsRunning(!isRunning)}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded bg-[#1E283D] py-2 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/40 hover:bg-[#2A3958]"
+                className="flex-1 flex items-center justify-center gap-1.5 rounded-md bg-[#1E283D] py-2 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30 hover:bg-[#2A3958]"
               >
                 {isRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span>{isRunning ? 'PAUSE' : 'START FOCUS'}</span>
               </button>
               <button
                 onClick={() => setMode(timerMode)}
-                className="rounded border border-[#2A3245] bg-[#0E1017] px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                className="rounded-md border border-[#2A3245] bg-[#0E1017] px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
                 title="Reset Timer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -239,16 +239,16 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
               <div className="flex gap-1.5">
                 <button
                   onClick={() => { setSoundPreset('binaural'); if (isPlayingAudio) startAudioSynth(); }}
-                  className={`flex-1 rounded py-1 text-[10px] font-bold ${
-                    soundPreset === 'binaural' ? 'bg-[#182030] text-[#38BDF8] border border-[#38BDF8]/40' : 'bg-[#0E1017] text-slate-400'
+                  className={`flex-1 rounded-md py-1 text-[10px] font-bold ${
+                    soundPreset === 'binaural' ? 'bg-[#182030] text-[#38BDF8] border border-[#38BDF8]/30' : 'bg-[#0E1017] text-slate-400'
                   }`}
                 >
                   10Hz Alpha Beats
                 </button>
                 <button
                   onClick={() => { setSoundPreset('whitenoise'); if (isPlayingAudio) startAudioSynth(); }}
-                  className={`flex-1 rounded py-1 text-[10px] font-bold ${
-                    soundPreset === 'whitenoise' ? 'bg-[#182030] text-[#38BDF8] border border-[#38BDF8]/40' : 'bg-[#0E1017] text-slate-400'
+                  className={`flex-1 rounded-md py-1 text-[10px] font-bold ${
+                    soundPreset === 'whitenoise' ? 'bg-[#182030] text-[#38BDF8] border border-[#38BDF8]/30' : 'bg-[#0E1017] text-slate-400'
                   }`}
                 >
                   Chill Rain Noise
@@ -257,7 +257,7 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
 
               <button
                 onClick={toggleAudio}
-                className={`w-full flex items-center justify-center gap-2 rounded py-2 text-xs font-bold transition-all ${
+                className={`w-full flex items-center justify-center gap-2 rounded-md py-2 text-xs font-bold transition-all ${
                   isPlayingAudio
                     ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-700/60'
                     : 'bg-[#181B26] text-slate-300 border border-slate-700 hover:bg-slate-800'
@@ -282,7 +282,7 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
                 onChange={(e) => handleNotesChange(e.target.value)}
                 placeholder="Jot down quick lecture notes, code snippets, or team discussion items..."
                 rows={7}
-                className="w-full rounded border border-[#2A3245] bg-[#0E1017] p-2.5 text-xs text-slate-100 placeholder-slate-600 focus:border-[#38BDF8] focus:outline-none"
+                className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2.5 text-xs text-slate-100 placeholder-slate-600 focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
 
@@ -294,7 +294,7 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
                   href="https://leo.rp.edu.sg"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded border border-[#2A3245] bg-[#0E1017] p-2 text-[11px] font-bold text-slate-200 hover:border-[#38BDF8]"
+                  className="flex items-center justify-between rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-[11px] font-bold text-slate-200 hover:border-[#38BDF8]"
                 >
                   <span>RP LEO Portal</span>
                   <ExternalLink className="h-3 w-3 text-slate-400" />
@@ -303,7 +303,7 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
                   href="https://snapp.rp.edu.sg"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded border border-[#2A3245] bg-[#0E1017] p-2 text-[11px] font-bold text-slate-200 hover:border-[#38BDF8]"
+                  className="flex items-center justify-between rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-[11px] font-bold text-slate-200 hover:border-[#38BDF8]"
                 >
                   <span>SNApp Portal</span>
                   <ExternalLink className="h-3 w-3 text-slate-400" />
