@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Upload, Sparkles, FileText, X, AlertCircle, Check, Loader2 } from 'lucide-react';
+import { Upload, Sparkles, FileText, X, AlertCircle, Check, Loader2, Image as ImageIcon } from 'lucide-react';
 import { Task } from '../types';
 
 interface DropZoneModalProps {
@@ -8,39 +8,96 @@ interface DropZoneModalProps {
   onTasksParsed: (parsedTasks: Task[]) => void;
 }
 
+interface PickedFile {
+  name: string;
+  mimeType: string;
+  size: number;
+  dataUrl: string;
+}
+
+const MAX_FILES = 10;
+const MAX_BYTES = 20 * 1024 * 1024;
+
+const readAsDataUrl = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    reader.readAsDataURL(file);
+  });
+
+const prettySize = (bytes: number): string =>
+  bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
 export const DropZoneModal: React.FC<DropZoneModalProps> = ({
   isOpen,
   onClose,
   onTasksParsed,
 }) => {
   const [inputText, setInputText] = useState<string>('');
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string>('');
+  const [files, setFiles] = useState<PickedFile[]>([]);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [skippedMsg, setSkippedMsg] = useState<string | null>(null);
   const [parsedPreview, setParsedPreview] = useState<any | null>(null);
 
   if (!isOpen) return null;
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setFileName(file.name);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setSelectedImage(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+  const addFiles = async (incoming: FileList | File[]) => {
+    setErrorMsg(null);
+    const list = Array.from(incoming);
+    const accepted: PickedFile[] = [];
+    const rejected: string[] = [];
+
+    for (const file of list) {
+      if (files.length + accepted.length >= MAX_FILES) {
+        rejected.push(`${file.name} (limit is ${MAX_FILES} files)`);
+        continue;
+      }
+      if (file.size > MAX_BYTES) {
+        rejected.push(`${file.name} (over ${prettySize(MAX_BYTES)})`);
+        continue;
+      }
+      try {
+        accepted.push({
+          name: file.name,
+          // Browsers leave `type` empty for unrecognised extensions; the
+          // server falls back to the filename extension in that case.
+          mimeType: file.type || 'application/octet-stream',
+          size: file.size,
+          dataUrl: await readAsDataUrl(file),
+        });
+      } catch {
+        rejected.push(`${file.name} (unreadable)`);
+      }
     }
+
+    if (accepted.length) setFiles((prev) => [...prev, ...accepted]);
+    if (rejected.length) setErrorMsg(`Skipped: ${rejected.join(', ')}`);
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.length) addFiles(e.target.files);
+    e.target.value = '';
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
+  };
+
+  const removeFile = (idx: number) => setFiles((prev) => prev.filter((_, i) => i !== idx));
+
   const handleParseSyllabus = async () => {
-    if (!inputText.trim() && !selectedImage) {
-      setErrorMsg("Please upload a LEO brief screenshot or paste syllabus text.");
+    if (!inputText.trim() && files.length === 0) {
+      setErrorMsg("Drop a file of any type, or paste syllabus text.");
       return;
     }
 
     setErrorMsg(null);
+    setSkippedMsg(null);
     setIsLoading(true);
 
     try {
@@ -49,7 +106,7 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text: inputText,
-          imageBase64: selectedImage,
+          files: files.map((f) => ({ name: f.name, mimeType: f.mimeType, data: f.dataUrl })),
         }),
       });
 
@@ -59,6 +116,11 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
         throw new Error(result.error || "Failed to parse syllabus");
       }
 
+      if (result.skipped?.length) {
+        setSkippedMsg(
+          `Couldn't read ${result.skipped.map((s: any) => `${s.name} — ${s.reason}`).join('; ')}. The rest were parsed.`
+        );
+      }
       setParsedPreview(result.data);
     } catch (err: any) {
       console.error(err);
@@ -120,37 +182,64 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
         {!parsedPreview ? (
           <div className="mt-4 space-y-4">
             <p className="text-xs text-slate-300 font-mono-tactical leading-relaxed">
-              Upload a screenshot of your <span className="text-[#38BDF8] font-bold">RP LEO Dashboard</span>, Continuous Assessment brief, or module syllabus. GRIT AI will instantly extract assignments, weights, and generate daily bite-sized study subtasks.
+              Drop any files from your <span className="text-[#38BDF8] font-bold">RP LEO Dashboard</span> — screenshots, PDFs, Word or PowerPoint briefs, spreadsheets, notes. GRIT AI reads them all and returns one consolidated set of assignments, weights, and daily bite-sized study subtasks.
             </p>
 
-            {/* File Dropzone */}
-            <div className="relative border-2 border-dashed border-[#2A3245] hover:border-[#38BDF8]/60 bg-[#13161F] rounded-md p-6 text-center transition-all">
+            {/* File Dropzone — any file type, multiple at once */}
+            <div
+              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`relative border-2 border-dashed rounded-md p-6 text-center transition-all ${
+                isDragging ? 'border-[#38BDF8] bg-[#182232]' : 'border-[#2A3245] hover:border-[#38BDF8]/60 bg-[#13161F]'
+              }`}
+            >
               <input
                 type="file"
-                accept="image/*"
+                multiple
                 onChange={handleFileChange}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
-              <div className="flex flex-col items-center justify-center gap-2">
+              <div className="flex flex-col items-center justify-center gap-2 pointer-events-none">
                 <Upload className="h-8 w-8 text-[#38BDF8]" />
                 <span className="text-xs font-mono-tactical font-semibold text-slate-200">
-                  {fileName ? `File Selected: ${fileName}` : "Click or Drag & Drop LEO Brief Screenshot"}
+                  {isDragging ? 'Release to add files' : 'Click or Drag & Drop — any file type'}
                 </span>
                 <span className="text-[11px] text-slate-500 font-mono-tactical">
-                  Supports PNG, JPG, WebP screenshots up to 10MB
+                  Images, PDF, DOCX, PPTX, XLSX, TXT, CSV, code — up to {MAX_FILES} files, {prettySize(MAX_BYTES)} each
                 </span>
               </div>
             </div>
 
-            {selectedImage && (
-              <div className="relative max-h-36 overflow-hidden rounded-md border border-slate-800 bg-[#181B26] p-2 text-center">
-                <img src={selectedImage} alt="Uploaded Brief" className="mx-auto max-h-32 object-contain rounded-md" />
-                <button
-                  onClick={() => { setSelectedImage(null); setFileName(''); }}
-                  className="absolute top-2 right-2 rounded-md bg-red-900/80 p-1 text-red-200 hover:bg-red-800"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
+            {files.length > 0 && (
+              <div className="space-y-2">
+                {files.map((f, idx) => (
+                  <div key={`${f.name}-${idx}`} className="flex items-center gap-2.5 rounded-md border border-[#2A3245] bg-[#13161F] p-2.5">
+                    {f.mimeType.startsWith('image/') ? (
+                      <img src={f.dataUrl} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover border border-[#2A3245]" />
+                    ) : (
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#2A3245] bg-[#1C2333]">
+                        <FileText className="h-4 w-4 text-[#38BDF8]" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[11px] font-mono-tactical font-semibold text-slate-200">{f.name}</p>
+                      <p className="text-[10px] font-mono-tactical text-slate-500">
+                        {prettySize(f.size)}{f.mimeType && f.mimeType !== 'application/octet-stream' ? ` · ${f.mimeType}` : ''}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => removeFile(idx)}
+                      aria-label={`Remove ${f.name}`}
+                      className="shrink-0 rounded-md p-1 text-slate-500 hover:bg-red-950/60 hover:text-red-300 transition-colors"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+                <p className="text-[10px] font-mono-tactical text-slate-500">
+                  {files.length} file{files.length === 1 ? '' : 's'} ready — they'll be parsed together into one timeline.
+                </p>
               </div>
             )}
 
@@ -203,6 +292,13 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
                 <span>PARSED MODULE: {parsedPreview.moduleCode} — {parsedPreview.moduleName}</span>
               </div>
             </div>
+
+            {skippedMsg && (
+              <div className="flex items-start gap-2 rounded-md border border-amber-900/60 bg-amber-950/30 p-2.5 text-[11px] text-amber-300 font-mono-tactical">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-px text-amber-400" />
+                <span>{skippedMsg}</span>
+              </div>
+            )}
 
             <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
               {parsedPreview.extractedTasks?.map((t: any, idx: number) => (

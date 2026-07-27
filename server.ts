@@ -3,13 +3,29 @@ import path from "path";
 import { GoogleGenAI, Type } from "@google/genai";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
+import { buildPartsFromFiles, IncomingFile, GeminiPart } from "./server/fileParts";
 
 dotenv.config();
 
 const app = express();
 const PORT = 3000;
 
-app.use(express.json({ limit: "10mb" }));
+// Base64 inflates payloads by ~33%, and uploads may now be multi-file
+// documents rather than single screenshots.
+app.use(express.json({ limit: "50mb" }));
+
+export class MissingApiKeyError extends Error {
+  constructor() {
+    super(
+      "GEMINI_API_KEY is not configured on the server, so AI parsing is unavailable. " +
+        "Set it in your environment (see .env.example) and restart."
+    );
+  }
+}
+
+function requireApiKey(): void {
+  if (!process.env.GEMINI_API_KEY) throw new MissingApiKeyError();
+}
 
 // Initialize Gemini client lazily/safely
 let genAI: GoogleGenAI | null = null;
@@ -36,39 +52,52 @@ function getGenAI(): GoogleGenAI {
 // -------------------------------------------------------------
 app.post("/api/parse-syllabus", async (req, res) => {
   try {
-    const { text, imageBase64, mimeType } = req.body;
+    const { text, imageBase64, mimeType, files } = req.body;
 
-    if (!text && !imageBase64) {
-      return res.status(400).json({ error: "Missing text or image payload for syllabus parsing." });
+    // Accepts any mix of files (any type) plus free text. `imageBase64` is the
+    // original single-image field, kept so older callers keep working.
+    const incoming: IncomingFile[] = Array.isArray(files) ? files.slice(0, 10) : [];
+    if (imageBase64) {
+      incoming.push({ name: "upload", mimeType: mimeType || "image/png", data: imageBase64 });
     }
 
+    if (!text?.trim() && incoming.length === 0) {
+      return res.status(400).json({ error: "Drop at least one file or paste some text to parse." });
+    }
+
+    const { parts: fileParts, skipped, handled } = await buildPartsFromFiles(incoming);
+
+    if (fileParts.length === 0 && !text?.trim()) {
+      return res.status(422).json({
+        error:
+          skipped.length > 0
+            ? `Could not read ${skipped.map((s) => `"${s.name}" (${s.reason})`).join("; ")}.`
+            : "Nothing readable was found in the upload.",
+        skipped,
+      });
+    }
+
+    requireApiKey();
     const ai = getGenAI();
 
     const systemInstruction = `You are GRIT AI, an expert academic workload parser specialized in Republic Polytechnic (RP) module syllabi, LEO (Learning Environment Online) dashboards, and assessment briefs.
 Extract structured assignment tasks and break down heavy continuous assessments into daily bite-sized study subtasks.
+You may receive several files at once (screenshots, PDFs, Word/PowerPoint documents, spreadsheets, notes). Treat them as one body of source material and return a SINGLE consolidated result: merge duplicate assignments that appear in more than one file, and order tasks by urgency.
+If the sources clearly span more than one module, use the module that carries the most assessments for moduleCode/moduleName and note the others in the relevant task's notes field.
 Return JSON adhering strictly to the schema provided.
 Task Types allowed: 'RJ' (Daily Reflection), 'CA' (Continuous Assessment), 'Lab', 'Quiz', 'Group'.
 Priorities: 'critical', 'high', 'normal'.`;
 
-    let promptContents: any;
+    const instruction =
+      incoming.length > 1
+        ? `Parse ALL ${incoming.length} attached sources and consolidate them into one merged set of module deadlines, weights, and daily tasks.`
+        : "Parse all module assignment deadlines, weights, and daily tasks from the attached source.";
 
-    if (imageBase64) {
-      promptContents = {
-        parts: [
-          {
-            inlineData: {
-              data: imageBase64.replace(/^data:image\/\w+;base64,/, ""),
-              mimeType: mimeType || "image/png",
-            },
-          },
-          {
-            text: text ? `Context: ${text}\nParse all module deadlines, weights, and daily tasks from this screenshot.` : "Parse all module assignment deadlines, weights, and daily tasks from this screenshot.",
-          },
-        ],
-      };
-    } else {
-      promptContents = `Parse the following module assignment or syllabus brief into structured tasks and daily subtasks:\n\n${text}`;
-    }
+    const promptParts: GeminiPart[] = [...fileParts];
+    if (text?.trim()) promptParts.push({ text: `Additional context from the student:\n${text.trim()}` });
+    promptParts.push({ text: instruction });
+
+    const promptContents = { parts: promptParts };
 
     const response = await ai.models.generateContent({
       model: "gemini-3.6-flash",
@@ -109,10 +138,13 @@ Priorities: 'critical', 'high', 'normal'.`;
 
     const jsonText = response.text || "{}";
     const parsedData = JSON.parse(jsonText);
-    return res.json({ success: true, data: parsedData });
+    // `skipped` and `handled` let the UI say which files made it in and which
+    // did not, instead of silently dropping them.
+    return res.json({ success: true, data: parsedData, skipped, handled });
   } catch (error: any) {
     console.error("Error in /api/parse-syllabus:", error);
-    return res.status(500).json({ error: error.message || "Failed to parse syllabus" });
+    const status = error instanceof MissingApiKeyError ? 503 : 500;
+    return res.status(status).json({ error: error.message || "Failed to parse syllabus" });
   }
 });
 
