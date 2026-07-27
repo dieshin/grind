@@ -1,0 +1,6 @@
+{
+  "name": "GRIND",
+  "description": "Tactical academic HUD and productivity platform for RP students replacing SNApp with dynamic 48h workload timelines, AI syllabus parsing, GPA Vault radar, and team Nexus.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

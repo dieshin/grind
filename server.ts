@@ -1,0 +1,234 @@
+import express from "express";
+import path from "path";
+import { GoogleGenAI, Type } from "@google/genai";
+import { createServer as createViteServer } from "vite";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const app = express();
+const PORT = 3000;
+
+app.use(express.json({ limit: "10mb" }));
+
+// Initialize Gemini client lazily/safely
+let genAI: GoogleGenAI | null = null;
+function getGenAI(): GoogleGenAI {
+  if (!genAI) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      console.warn("GEMINI_API_KEY environment variable is missing.");
+    }
+    genAI = new GoogleGenAI({
+      apiKey: apiKey || "dummy-key-for-dev",
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    });
+  }
+  return genAI;
+}
+
+// -------------------------------------------------------------
+// 1. AI Syllabus & Screenshot Workload Parsing Endpoint
+// -------------------------------------------------------------
+app.post("/api/parse-syllabus", async (req, res) => {
+  try {
+    const { text, imageBase64, mimeType } = req.body;
+
+    if (!text && !imageBase64) {
+      return res.status(400).json({ error: "Missing text or image payload for syllabus parsing." });
+    }
+
+    const ai = getGenAI();
+
+    const systemInstruction = `You are GRIND AI, an expert academic workload parser specialized in Republic Polytechnic (RP) module syllabi, LEO (Learning Environment Online) dashboards, and assessment briefs.
+Extract structured assignment tasks and break down heavy continuous assessments into daily bite-sized study subtasks.
+Return JSON adhering strictly to the schema provided.
+Task Types allowed: 'RJ' (Daily Reflection), 'CA' (Continuous Assessment), 'Lab', 'Quiz', 'Group'.
+Priorities: 'critical', 'high', 'normal'.`;
+
+    let promptContents: any;
+
+    if (imageBase64) {
+      promptContents = {
+        parts: [
+          {
+            inlineData: {
+              data: imageBase64.replace(/^data:image\/\w+;base64,/, ""),
+              mimeType: mimeType || "image/png",
+            },
+          },
+          {
+            text: text ? `Context: ${text}\nParse all module deadlines, weights, and daily tasks from this screenshot.` : "Parse all module assignment deadlines, weights, and daily tasks from this screenshot.",
+          },
+        ],
+      };
+    } else {
+      promptContents = `Parse the following module assignment or syllabus brief into structured tasks and daily subtasks:\n\n${text}`;
+    }
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.6-flash",
+      contents: promptContents,
+      config: {
+        systemInstruction,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            moduleCode: { type: Type.STRING, description: "e.g. C235 or C208" },
+            moduleName: { type: Type.STRING, description: "e.g. IT Security & Architecture" },
+            extractedTasks: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  title: { type: Type.STRING, description: "Clear, concise title of task" },
+                  type: { type: Type.STRING, description: "RJ, CA, Lab, Quiz, or Group" },
+                  dueDateOffsetHours: { type: Type.NUMBER, description: "Approximate hours from now (e.g., 24 for 1 day)" },
+                  estimatedMinutes: { type: Type.NUMBER, description: "Total minutes estimated" },
+                  weight: { type: Type.NUMBER, description: "Grade weight percentage e.g. 15" },
+                  priority: { type: Type.STRING, description: "critical, high, or normal" },
+                  notes: { type: Type.STRING, description: "Key instructions or rubric advice" },
+                  subtasks: {
+                    type: Type.ARRAY,
+                    items: { type: Type.STRING, description: "Bite-sized daily subtask step" }
+                  }
+                },
+                required: ["title", "type", "dueDateOffsetHours", "estimatedMinutes", "subtasks"]
+              }
+            }
+          },
+          required: ["moduleCode", "moduleName", "extractedTasks"]
+        }
+      }
+    });
+
+    const jsonText = response.text || "{}";
+    const parsedData = JSON.parse(jsonText);
+    return res.json({ success: true, data: parsedData });
+  } catch (error: any) {
+    console.error("Error in /api/parse-syllabus:", error);
+    return res.status(500).json({ error: error.message || "Failed to parse syllabus" });
+  }
+});
+
+// -------------------------------------------------------------
+// 2. Nexus Group AI Task Delegation Endpoint
+// -------------------------------------------------------------
+app.post("/api/nexus-delegate", async (req, res) => {
+  try {
+    const { projectName, projectBrief, members } = req.body;
+
+    if (!projectBrief) {
+      return res.status(400).json({ error: "Project brief is required for AI task delegation." });
+    }
+
+    const ai = getGenAI();
+
+    const systemInstruction = `You are GRIND Nexus AI. Your goal is to analyze project briefs for RP student teams and divide the work cleanly among team members based on their specific roles (e.g. Researcher, Slides, Presenter, Code Lead). Eliminate ambiguity so no one says 'I didn't know that was due today'.`;
+
+    const prompt = `Project Title: ${projectName || "Group Project"}\nTeam Members with Roles: ${JSON.stringify(members || [])}\n\nProject Brief:\n${projectBrief}`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.6-flash",
+      contents: prompt,
+      config: {
+        systemInstruction,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            summary: { type: Type.STRING },
+            kanbanTasks: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  title: { type: Type.STRING },
+                  assigneeName: { type: Type.STRING },
+                  assigneeRole: { type: Type.STRING },
+                  status: { type: Type.STRING, description: "backlog, in_progress, review, or done" },
+                  dueDateOffsetHours: { type: Type.NUMBER },
+                  weight: { type: Type.NUMBER },
+                  description: { type: Type.STRING }
+                },
+                required: ["title", "assigneeName", "assigneeRole", "status", "dueDateOffsetHours"]
+              }
+            }
+          },
+          required: ["summary", "kanbanTasks"]
+        }
+      }
+    });
+
+    const jsonText = response.text || "{}";
+    const parsedData = JSON.parse(jsonText);
+    return res.json({ success: true, data: parsedData });
+  } catch (error: any) {
+    console.error("Error in /api/nexus-delegate:", error);
+    return res.status(500).json({ error: error.message || "Failed to delegate tasks" });
+  }
+});
+
+// -------------------------------------------------------------
+// 3. AI Daily Reflection (RJ) Draft Helper Endpoint
+// -------------------------------------------------------------
+app.post("/api/ai-rj-draft", async (req, res) => {
+  try {
+    const { moduleCode, topic, keyLearnings, difficulties } = req.body;
+
+    const ai = getGenAI();
+
+    const systemInstruction = `You are GRIND RJ Coach. Help RP students structure high-scoring Daily Reflections (RJs) following the Republic Polytechnic 6D Reflection Framework:
+1. Define the Problem statement
+2. Key Concepts & Methodology used in class
+3. Challenges encountered & how they were overcome
+4. Personal Key Takeaway & Future Application.
+Keep tone crisp, academic, concise, and structured with clean markdown headers.`;
+
+    const prompt = `Module Code: ${moduleCode || "C235"}\nTopic / Lesson: ${topic}\nKey Learnings: ${keyLearnings}\nChallenges / Difficulties: ${difficulties || "None"}`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.6-flash",
+      contents: prompt,
+      config: {
+        systemInstruction,
+        temperature: 0.7,
+      }
+    });
+
+    return res.json({ success: true, draft: response.text });
+  } catch (error: any) {
+    console.error("Error in /api/ai-rj-draft:", error);
+    return res.status(500).json({ error: error.message || "Failed to draft reflection" });
+  }
+});
+
+// -------------------------------------------------------------
+// Vite Server / Static Server Setup
+// -------------------------------------------------------------
+async function startServer() {
+  if (process.env.NODE_ENV !== "production") {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: "spa",
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.join(process.cwd(), "dist");
+    app.use(express.static(distPath));
+    app.get("*", (req, res) => {
+      res.sendFile(path.join(distPath, "index.html"));
+    });
+  }
+
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`[GRIND HUD] Server listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer();
