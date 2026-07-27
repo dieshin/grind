@@ -8,7 +8,7 @@ export interface AppNotification {
   type: 'deadline' | 'mark' | 'task' | 'system' | 'attendance';
   timestamp: string;
   read: boolean;
-  actionTab?: 'grind' | 'vault' | 'nexus';
+  actionTab?: 'grit' | 'vault' | 'nexus';
 }
 
 export interface SubTask {

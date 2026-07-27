@@ -18,7 +18,7 @@ interface AddonsHubProps {
 
 type AddonId = 'flashcards' | 'gpa' | 'badges' | 'meeting' | 'analytics' | 'risk';
 
-// Floating launcher for the GRIND Add-on Pack. Mounts from a single line in
+// Floating launcher for the GRIT Add-on Pack. Mounts from a single line in
 // App.tsx and keeps all six bolt-on features (and their modal state) fully
 // self-contained so the core app components stay untouched.
 export const AddonsHub: React.FC<AddonsHubProps> = ({ tasks, modules, groups, profile, weeklySchedule }) => {
@@ -77,7 +77,7 @@ export const AddonsHub: React.FC<AddonsHubProps> = ({ tasks, modules, groups, pr
               ? 'border-[#38BDF8] bg-[#182235] text-[#38BDF8]'
               : 'border-[#38BDF8]/50 bg-[#0E1017]/95 backdrop-blur-md text-[#38BDF8] hover:border-[#38BDF8] heat-glow-cyan-subtle'
           }`}
-          title="GRIND Add-on Pack"
+          title="GRIT Add-on Pack"
         >
           {isDockOpen ? <X className="h-4 w-4" /> : <Rocket className="h-4 w-4" />}
           <span className="text-xs font-extrabold tracking-wider">{isDockOpen ? 'CLOSE' : 'ADD-ONS'}</span>

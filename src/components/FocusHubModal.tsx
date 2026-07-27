@@ -20,12 +20,12 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
 
   // Scratchpad state
   const [scratchNotes, setScratchNotes] = useState<string>(() => {
-    return localStorage.getItem('grind_scratchpad_notes') || "• Key RP 6D Reflection Point: RSA Key length security\n• CA2 Wireframe due tomorrow 09:00 AM\n• Ask lecturer Mr. Tan about Nexus API integration";
+    return localStorage.getItem('grit_scratchpad_notes') || "• Key RP 6D Reflection Point: RSA Key length security\n• CA2 Wireframe due tomorrow 09:00 AM\n• Ask lecturer Mr. Tan about Nexus API integration";
   });
 
   const handleNotesChange = (val: string) => {
     setScratchNotes(val);
-    localStorage.setItem('grind_scratchpad_notes', val);
+    localStorage.setItem('grit_scratchpad_notes', val);
   };
 
   // Pomodoro countdown timer effect
@@ -151,7 +151,7 @@ export const FocusHubModal: React.FC<FocusHubModalProps> = ({ isOpen, onClose })
         <div className="flex items-center justify-between border-b border-[#2A3245] pb-3">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
             <Headphones className="h-4 w-4 text-[#38BDF8]" />
-            <span>ALL-IN-ONE FOCUS HUB (STAY IN GRIND ZONE)</span>
+            <span>ALL-IN-ONE FOCUS HUB (STAY IN GRIT ZONE)</span>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
             <X className="h-4 w-4" />

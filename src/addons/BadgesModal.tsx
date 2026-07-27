@@ -33,7 +33,7 @@ const BADGE_ICONS: Record<BadgeDef['icon'], React.ReactNode> = {
 // streak counter and charge meter — extends the gamification loop without
 // changing how streaks and charge are earned.
 export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, profile, tasks }) => {
-  const [freeze, setFreeze] = useLocalStorage<FreezeState>('grind-addon-freeze', {
+  const [freeze, setFreeze] = useLocalStorage<FreezeState>('grit-addon-freeze', {
     tokens: 1,
     lastClaimISO: null,
   });
@@ -102,7 +102,7 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, profi
       onClose={onClose}
       icon={<Medal className="h-4 w-4" />}
       title="BADGES & STREAK SHIELD"
-      subtitle="Achievements earned from your grind, plus streak-freeze protection"
+      subtitle="Achievements earned from your grit, plus streak-freeze protection"
       badge={`${unlockedCount}/${BADGE_DEFS.length} UNLOCKED`}
       maxWidthClass="max-w-2xl"
     >

@@ -120,7 +120,7 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
         {!parsedPreview ? (
           <div className="mt-4 space-y-4">
             <p className="text-xs text-slate-300 font-mono-tactical leading-relaxed">
-              Upload a screenshot of your <span className="text-[#38BDF8] font-bold">RP LEO Dashboard</span>, Continuous Assessment brief, or module syllabus. GRIND AI will instantly extract assignments, weights, and generate daily bite-sized study subtasks.
+              Upload a screenshot of your <span className="text-[#38BDF8] font-bold">RP LEO Dashboard</span>, Continuous Assessment brief, or module syllabus. GRIT AI will instantly extract assignments, weights, and generate daily bite-sized study subtasks.
             </p>
 
             {/* File Dropzone */}
@@ -249,7 +249,7 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
                 onClick={handleConfirmInject}
                 className="w-2/3 rounded-md border border-[#38BDF8]/60 bg-[#1E283D] py-2 text-xs font-mono-tactical font-bold text-[#38BDF8] hover:bg-[#2A3855]"
               >
-                INJECT INTO THE GRIND TIMELINE
+                INJECT INTO THE GRIT TIMELINE
               </button>
             </div>
           </div>

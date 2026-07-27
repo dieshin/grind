@@ -72,7 +72,7 @@ export const HeaderHUD: React.FC<HeaderHUDProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-base font-black tracking-wider text-slate-100">
-                    GRIND
+                    GRIT
                   </span>
                   <span className="rounded-md bg-[#1E2638] px-1.5 py-0.5 text-[10px] uppercase text-[#38BDF8] border border-[#2A3245] font-bold">
                     RP ALL-IN-ONE

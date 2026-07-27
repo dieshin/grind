@@ -44,7 +44,7 @@ app.post("/api/parse-syllabus", async (req, res) => {
 
     const ai = getGenAI();
 
-    const systemInstruction = `You are GRIND AI, an expert academic workload parser specialized in Republic Polytechnic (RP) module syllabi, LEO (Learning Environment Online) dashboards, and assessment briefs.
+    const systemInstruction = `You are GRIT AI, an expert academic workload parser specialized in Republic Polytechnic (RP) module syllabi, LEO (Learning Environment Online) dashboards, and assessment briefs.
 Extract structured assignment tasks and break down heavy continuous assessments into daily bite-sized study subtasks.
 Return JSON adhering strictly to the schema provided.
 Task Types allowed: 'RJ' (Daily Reflection), 'CA' (Continuous Assessment), 'Lab', 'Quiz', 'Group'.
@@ -129,7 +129,7 @@ app.post("/api/nexus-delegate", async (req, res) => {
 
     const ai = getGenAI();
 
-    const systemInstruction = `You are GRIND Nexus AI. Your goal is to analyze project briefs for RP student teams and divide the work cleanly among team members based on their specific roles (e.g. Researcher, Slides, Presenter, Code Lead). Eliminate ambiguity so no one says 'I didn't know that was due today'.`;
+    const systemInstruction = `You are GRIT Nexus AI. Your goal is to analyze project briefs for RP student teams and divide the work cleanly among team members based on their specific roles (e.g. Researcher, Slides, Presenter, Code Lead). Eliminate ambiguity so no one says 'I didn't know that was due today'.`;
 
     const prompt = `Project Title: ${projectName || "Group Project"}\nTeam Members with Roles: ${JSON.stringify(members || [])}\n\nProject Brief:\n${projectBrief}`;
 
@@ -183,7 +183,7 @@ app.post("/api/ai-rj-draft", async (req, res) => {
 
     const ai = getGenAI();
 
-    const systemInstruction = `You are GRIND RJ Coach. Help RP students structure high-scoring Daily Reflections (RJs) following the Republic Polytechnic 6D Reflection Framework:
+    const systemInstruction = `You are GRIT RJ Coach. Help RP students structure high-scoring Daily Reflections (RJs) following the Republic Polytechnic 6D Reflection Framework:
 1. Define the Problem statement
 2. Key Concepts & Methodology used in class
 3. Challenges encountered & how they were overcome
@@ -224,7 +224,7 @@ app.post("/api/generate-flashcards", async (req, res) => {
 
     const ai = getGenAI();
 
-    const systemInstruction = `You are GRIND Recall Coach. Convert RP student Daily Reflections (RJs) and lesson notes into concise active-recall flashcards.
+    const systemInstruction = `You are GRIT Recall Coach. Convert RP student Daily Reflections (RJs) and lesson notes into concise active-recall flashcards.
 Rules: each card tests ONE concept; fronts are specific questions (not "explain everything"); backs are 1-3 sentence precise answers; 5-12 cards per deck depending on source length.
 Return JSON adhering strictly to the schema provided.`;
 
@@ -285,7 +285,7 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`[GRIND HUD] Server listening on http://0.0.0.0:${PORT}`);
+    console.log(`[GRIT HUD] Server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

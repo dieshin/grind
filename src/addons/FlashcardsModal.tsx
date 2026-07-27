@@ -49,7 +49,7 @@ const applyReview = (card: Flashcard, grade: ReviewGrade): Flashcard => {
 };
 
 export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({ isOpen, onClose }) => {
-  const [decks, setDecks] = useLocalStorage<FlashcardDeck[]>('grind-addon-decks', []);
+  const [decks, setDecks] = useLocalStorage<FlashcardDeck[]>('grit-addon-decks', []);
   const [activeTab, setActiveTab] = useState<TabId>('review');
   const [flipped, setFlipped] = useState<boolean>(false);
   const [reviewedCount, setReviewedCount] = useState<number>(0);

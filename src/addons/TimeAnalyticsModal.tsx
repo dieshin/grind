@@ -14,7 +14,7 @@ interface TimeAnalyticsModalProps {
 // Logs real study sessions and charts them against the workload the parser
 // estimated — so "where did my week actually go?" has a data answer.
 export const TimeAnalyticsModal: React.FC<TimeAnalyticsModalProps> = ({ isOpen, onClose, tasks }) => {
-  const [sessions, setSessions] = useLocalStorage<StudySession[]>('grind-addon-sessions', []);
+  const [sessions, setSessions] = useLocalStorage<StudySession[]>('grit-addon-sessions', []);
 
   const moduleCodes = useMemo(
     () => Array.from(new Set(tasks.map((t) => t.moduleCode))).sort(),

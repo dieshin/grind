@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { HeaderHUD } from './components/HeaderHUD';
-import { TheGrind } from './components/TheGrind';
+import { TheGrit } from './components/TheGrit';
 import { TheVault } from './components/TheVault';
 import { TheNexus } from './components/TheNexus';
 import { BottomNav, ZoneTab } from './components/BottomNav';
@@ -22,7 +22,7 @@ export default function App() {
   const [groups, setGroups] = useState<ProjectGroup[]>(INITIAL_GROUPS);
   const [nudges, setNudges] = useState<ContextualNudge[]>(INITIAL_NUDGES);
   const [notifications, setNotifications] = useState<AppNotification[]>(INITIAL_NOTIFICATIONS);
-  const [activeTab, setActiveTab] = useState<ZoneTab>('grind');
+  const [activeTab, setActiveTab] = useState<ZoneTab>('grit');
 
   // Modals state
   const [isDropZoneOpen, setIsDropZoneOpen] = useState<boolean>(false);
@@ -197,8 +197,8 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {activeTab === 'grind' && (
-          <TheGrind
+        {activeTab === 'grit' && (
+          <TheGrit
             tasks={tasks}
             nudges={nudges}
             onToggleTask={handleToggleTask}
@@ -280,7 +280,7 @@ export default function App() {
         onAddTaskToDate={handleAddTaskFromCalendar}
       />
 
-      {/* GRIND Add-on Pack: flashcards, GPA forecast, badges, slot finder, time analytics, risk radar */}
+      {/* GRIT Add-on Pack: flashcards, GPA forecast, badges, slot finder, time analytics, risk radar */}
       <AddonsHub
         tasks={tasks}
         modules={modules}

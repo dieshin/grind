@@ -1,4 +1,4 @@
-// GRIND Add-on Pack — types for the six bolt-on features.
+// GRIT Add-on Pack — types for the six bolt-on features.
 // Lives entirely in src/addons/ and never modifies core app types.
 
 export interface Flashcard {

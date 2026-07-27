@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Task, TaskType, ContextualNudge } from '../types';
 import { Clock, CheckCircle2, Circle, AlertTriangle, Plus, BookOpen, Sparkles, ArrowRight, ShieldAlert, Zap, Filter, Calendar, Headphones, FileText } from 'lucide-react';
 
-interface TheGrindProps {
+interface TheGritProps {
   tasks: Task[];
   nudges: ContextualNudge[];
   onToggleTask: (taskId: string) => void;
@@ -15,7 +15,7 @@ interface TheGrindProps {
   onOpenFocusHub?: () => void;
 }
 
-export const TheGrind: React.FC<TheGrindProps> = ({
+export const TheGrit: React.FC<TheGritProps> = ({
   tasks,
   nudges,
   onToggleTask,

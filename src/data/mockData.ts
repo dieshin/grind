@@ -326,7 +326,7 @@ export const INITIAL_GROUPS: ProjectGroup[] = [
         status: "backlog",
         dueDate: hoursFromNow(36),
         weight: 20,
-        description: "Use GRIND tactical obsidian dark theme design guidelines."
+        description: "Use GRIT tactical obsidian dark theme design guidelines."
       },
       {
         id: "kt-4",
@@ -403,7 +403,7 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     type: "deadline",
     timestamp: "10 mins ago",
     read: false,
-    actionTab: "grind"
+    actionTab: "grit"
   },
   {
     id: "notif-2",
@@ -421,7 +421,7 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     type: "attendance",
     timestamp: "2 hours ago",
     read: true,
-    actionTab: "grind"
+    actionTab: "grit"
   },
   {
     id: "notif-4",

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Clock, Shield, Users } from 'lucide-react';
 
-export type ZoneTab = 'grind' | 'vault' | 'nexus';
+export type ZoneTab = 'grit' | 'vault' | 'nexus';
 
 interface BottomNavProps {
   activeTab: ZoneTab;
@@ -16,8 +16,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 }) => {
   const tabs: { id: ZoneTab; label: string; sublabel: string; icon: React.ReactNode; badge?: number }[] = [
     {
-      id: 'grind',
-      label: 'THE GRIND',
+      id: 'grit',
+      label: 'THE GRIT',
       sublabel: 'Daily 48h Timeline',
       icon: <Clock className="h-4 w-4" />,
       badge: pending48hCount > 0 ? pending48hCount : undefined,
