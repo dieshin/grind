@@ -41,7 +41,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-lg border border-[#38BDF8]/40 bg-[#0E1017] p-6 shadow-2xl space-y-4">
+      <div className="w-full max-w-md rounded-lg border border-[#38BDF8]/30 bg-[#0E1017] p-6 shadow-2xl space-y-4">
         
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[#2A3245] pb-3">
@@ -66,7 +66,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Johnathan Tan"
-              className="w-full rounded border border-[#2A3245] bg-[#13161F] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+              className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
               required
             />
           </div>
@@ -78,7 +78,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
               placeholder="e.g. 24019283"
-              className="w-full rounded border border-[#2A3245] bg-[#13161F] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+              className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
               required
             />
           </div>
@@ -90,7 +90,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               value={diploma}
               onChange={(e) => setDiploma(e.target.value)}
               placeholder="e.g. Diploma in Information Technology"
-              className="w-full rounded border border-[#2A3245] bg-[#13161F] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+              className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
 
@@ -101,14 +101,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
               placeholder="Republic Polytechnic"
-              className="w-full rounded border border-[#2A3245] bg-[#13161F] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+              className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
 
           <div className="pt-2 flex flex-col gap-2">
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-2 rounded bg-[#1E283D] py-2.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/50 hover:bg-[#2A3958] transition-all"
+              className="w-full flex items-center justify-center gap-2 rounded-md bg-[#1E283D] py-2.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/50 hover:bg-[#2A3958] transition-all"
             >
               <ShieldCheck className="h-4 w-4" />
               <span>SAVE & LOG IN AS {name.toUpperCase() || 'STUDENT'}</span>

@@ -124,7 +124,7 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
             </p>
 
             {/* File Dropzone */}
-            <div className="relative border-2 border-dashed border-[#2A3245] hover:border-[#38BDF8]/60 bg-[#13161F] rounded p-6 text-center transition-all">
+            <div className="relative border-2 border-dashed border-[#2A3245] hover:border-[#38BDF8]/60 bg-[#13161F] rounded-md p-6 text-center transition-all">
               <input
                 type="file"
                 accept="image/*"
@@ -143,11 +143,11 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
             </div>
 
             {selectedImage && (
-              <div className="relative max-h-36 overflow-hidden rounded border border-slate-800 bg-[#181B26] p-2 text-center">
-                <img src={selectedImage} alt="Uploaded Brief" className="mx-auto max-h-32 object-contain rounded" />
+              <div className="relative max-h-36 overflow-hidden rounded-md border border-slate-800 bg-[#181B26] p-2 text-center">
+                <img src={selectedImage} alt="Uploaded Brief" className="mx-auto max-h-32 object-contain rounded-md" />
                 <button
                   onClick={() => { setSelectedImage(null); setFileName(''); }}
-                  className="absolute top-2 right-2 rounded bg-red-900/80 p-1 text-red-200 hover:bg-red-800"
+                  className="absolute top-2 right-2 rounded-md bg-red-900/80 p-1 text-red-200 hover:bg-red-800"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -164,12 +164,12 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="e.g. C235 CA2 Phase 1 due next Friday 23:59. Weight 20%. Requirements: RSA algorithm diagram, vulnerability report, 6D reflection..."
                 rows={4}
-                className="w-full rounded border border-[#2A3245] bg-[#13161F] p-3 text-xs font-mono-tactical text-slate-100 placeholder-slate-600 focus:border-[#38BDF8] focus:outline-none"
+                className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-3 text-xs font-mono-tactical text-slate-100 placeholder-slate-600 focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
 
             {errorMsg && (
-              <div className="flex items-center gap-2 rounded border border-red-900/60 bg-red-950/40 p-2.5 text-xs text-red-300 font-mono-tactical">
+              <div className="flex items-center gap-2 rounded-md border border-red-900/60 bg-red-950/40 p-2.5 text-xs text-red-300 font-mono-tactical">
                 <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
                 <span>{errorMsg}</span>
               </div>
@@ -179,7 +179,7 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
             <button
               onClick={handleParseSyllabus}
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 rounded border border-[#38BDF8]/60 bg-[#1E283D] py-2.5 text-xs font-mono-tactical font-bold text-[#38BDF8] hover:bg-[#2B3958] transition-all disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 rounded-md border border-[#38BDF8]/60 bg-[#1E283D] py-2.5 text-xs font-mono-tactical font-bold text-[#38BDF8] hover:bg-[#2B3958] transition-all disabled:opacity-50"
             >
               {isLoading ? (
                 <>
@@ -197,7 +197,7 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
         ) : (
           /* Parsed Output Preview */
           <div className="mt-4 space-y-4">
-            <div className="rounded border border-emerald-800/60 bg-emerald-950/30 p-3">
+            <div className="rounded-md border border-emerald-800/60 bg-emerald-950/30 p-3">
               <div className="flex items-center gap-2 text-xs font-mono-tactical font-bold text-emerald-400">
                 <Check className="h-4 w-4" />
                 <span>PARSED MODULE: {parsedPreview.moduleCode} — {parsedPreview.moduleName}</span>
@@ -206,11 +206,11 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
 
             <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
               {parsedPreview.extractedTasks?.map((t: any, idx: number) => (
-                <div key={idx} className="rounded border border-[#2A3245] bg-[#13161F] p-3 space-y-2">
+                <div key={idx} className="rounded-md border border-[#2A3245] bg-[#13161F] p-3 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded bg-[#1E2638] px-1.5 py-0.5 text-[10px] font-mono-tactical font-bold text-[#38BDF8] border border-[#2A3245]">
+                        <span className="rounded-md bg-[#1E2638] px-1.5 py-0.5 text-[10px] font-mono-tactical font-bold text-[#38BDF8] border border-[#2A3245]">
                           {t.type}
                         </span>
                         <span className="text-xs font-mono-tactical font-bold text-slate-100">{t.title}</span>
@@ -241,13 +241,13 @@ export const DropZoneModal: React.FC<DropZoneModalProps> = ({
             <div className="flex gap-3">
               <button
                 onClick={() => setParsedPreview(null)}
-                className="w-1/3 rounded border border-slate-700 bg-[#181B26] py-2 text-xs font-mono-tactical text-slate-300 hover:bg-slate-800"
+                className="w-1/3 rounded-md border border-slate-700 bg-[#181B26] py-2 text-xs font-mono-tactical text-slate-300 hover:bg-slate-800"
               >
                 RE-PARSE
               </button>
               <button
                 onClick={handleConfirmInject}
-                className="w-2/3 rounded border border-[#38BDF8]/60 bg-[#1E283D] py-2 text-xs font-mono-tactical font-bold text-[#38BDF8] hover:bg-[#2A3855]"
+                className="w-2/3 rounded-md border border-[#38BDF8]/60 bg-[#1E283D] py-2 text-xs font-mono-tactical font-bold text-[#38BDF8] hover:bg-[#2A3855]"
               >
                 INJECT INTO THE GRIND TIMELINE
               </button>

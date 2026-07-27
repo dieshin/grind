@@ -25,12 +25,12 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs font-mono-tactical">
-      <div className="w-full max-w-lg rounded-lg border border-[#38BDF8]/40 bg-[#0E1017] p-5 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div className="w-full max-w-lg rounded-lg border border-[#38BDF8]/30 bg-[#0E1017] p-5 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
         
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#2A3245] pb-3 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-[#182030] border border-[#38BDF8]/40 text-[#38BDF8] relative">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#182030] border border-[#38BDF8]/30 text-[#38BDF8] relative">
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-cyan-400 text-[9px] font-bold text-black">
@@ -41,7 +41,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-slate-100">NOTIFICATIONS</span>
-                <span className="rounded bg-[#1E2638] px-1.5 py-0.5 text-[10px] text-[#38BDF8] border border-[#38BDF8]/30 font-bold">
+                <span className="rounded-md bg-[#1E2638] px-1.5 py-0.5 text-[10px] text-[#38BDF8] border border-[#38BDF8]/30 font-bold">
                   {unreadCount} UNREAD
                 </span>
               </div>
@@ -96,10 +96,10 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <div
                   key={notif.id}
                   onClick={() => onNotificationClick(notif)}
-                  className={`p-3 rounded border text-left cursor-pointer transition-all flex items-start gap-3 ${
+                  className={`p-3 rounded-md border text-left cursor-pointer transition-all flex items-start gap-3 ${
                     notif.read
                       ? 'border-[#2A3245]/60 bg-[#13161F] text-slate-300 hover:border-slate-700'
-                      : 'border-[#38BDF8]/40 bg-[#162030] text-slate-100 hover:border-[#38BDF8]'
+                      : 'border-[#38BDF8]/30 bg-[#162030] text-slate-100 hover:border-[#38BDF8]'
                   }`}
                 >
                   <div className="mt-0.5">{getIcon()}</div>
