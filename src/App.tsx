@@ -278,7 +278,7 @@ export default function App() {
         )}
 
         {activeTab === 'vault' && (
-          <TheVault modules={modules} profile={profile} />
+          <TheVault modules={modules} profile={profile} onUpdateModules={setModules} />
         )}
 
         {activeTab === 'nexus' && (

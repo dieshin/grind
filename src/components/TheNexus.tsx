@@ -1,6 +1,17 @@
 import React, { useState } from 'react';
 import { ProjectGroup, KanbanTask, TeamMember, ChatMessage } from '../types';
-import { Users, Sparkles, Clock, CheckCircle2, Plus, ArrowRight, X, AlertCircle, Loader2, MessageSquare, Send, ShieldCheck, Eye, Award, Check, FolderPlus } from 'lucide-react';
+import { Users, Sparkles, Plus, X, AlertCircle, Loader2, MessageSquare, Send, Eye, Award, Check, FolderPlus, UserPlus, Pencil, Trash2 } from 'lucide-react';
+
+const TEAM_ROLES: TeamMember['role'][] = ['Code Lead', 'Researcher', 'Slides', 'Presenter', 'Documentation'];
+const MEMBER_STATUSES: TeamMember['status'][] = ['online', 'focused', 'idle'];
+
+// "Rachel Tan" -> "RT"; falls back to the first two characters for single words.
+const initialsFrom = (name: string): string => {
+  const words = name.trim().replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '??';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+};
 
 interface TheNexusProps {
   groups: ProjectGroup[];
@@ -32,6 +43,16 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
 
   // Group Chat state
   const [chatInput, setChatInput] = useState<string>('');
+
+  // Team member add/edit modal. `editingMemberId` null means we're adding.
+  const [showMemberModal, setShowMemberModal] = useState<boolean>(false);
+  const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
+  const [memberName, setMemberName] = useState<string>('');
+  const [memberRole, setMemberRole] = useState<TeamMember['role']>('Researcher');
+  const [memberAvatar, setMemberAvatar] = useState<string>('');
+  const [memberHeat, setMemberHeat] = useState<string>('80');
+  const [memberStatus, setMemberStatus] = useState<TeamMember['status']>('online');
+  const [memberError, setMemberError] = useState<string | null>(null);
 
   const activeGroup = groups.find((g) => g.id === selectedGroupId) || groups[0];
 
@@ -99,6 +120,106 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
     setSelectedGroupId(newGroupId);
     setNewProjectName('');
     setShowNewProjectModal(false);
+  };
+
+  const patchActiveGroup = (patch: Partial<ProjectGroup>) => {
+    onUpdateGroups(groups.map((g) => (g.id === activeGroup.id ? { ...g, ...patch } : g)));
+  };
+
+  const openAddMember = () => {
+    setEditingMemberId(null);
+    setMemberName('');
+    setMemberRole('Researcher');
+    setMemberAvatar('');
+    setMemberHeat('80');
+    setMemberStatus('online');
+    setMemberError(null);
+    setShowMemberModal(true);
+  };
+
+  const openEditMember = (member: TeamMember) => {
+    setEditingMemberId(member.id);
+    setMemberName(member.name);
+    setMemberRole(member.role);
+    setMemberAvatar(member.avatar);
+    setMemberHeat(String(member.heatScore));
+    setMemberStatus(member.status);
+    setMemberError(null);
+    setShowMemberModal(true);
+  };
+
+  const handleSaveMember = (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = memberName.trim();
+    if (!name) {
+      setMemberError('Member name is required.');
+      return;
+    }
+
+    const clash = activeGroup.members.some(
+      (m) => m.id !== editingMemberId && m.name.trim().toLowerCase() === name.toLowerCase()
+    );
+    if (clash) {
+      setMemberError(`${name} is already on this team.`);
+      return;
+    }
+
+    const heat = Number(memberHeat);
+    if (!Number.isFinite(heat) || heat < 0 || heat > 100) {
+      setMemberError('Participation must be between 0 and 100.');
+      return;
+    }
+
+    const avatar = (memberAvatar.trim() || initialsFrom(name)).slice(0, 3).toUpperCase();
+
+    if (editingMemberId) {
+      const previous = activeGroup.members.find((m) => m.id === editingMemberId);
+      const updatedMembers = activeGroup.members.map((m) =>
+        m.id === editingMemberId ? { ...m, name, role: memberRole, avatar, heatScore: heat, status: memberStatus } : m
+      );
+      // Kanban cards store the assignee by name/role rather than by id, so a
+      // rename here has to be carried across to any task they already own.
+      const updatedTasks = previous
+        ? activeGroup.tasks.map((t) =>
+            t.assigneeName === previous.name ? { ...t, assigneeName: name, assigneeRole: memberRole } : t
+          )
+        : activeGroup.tasks;
+      patchActiveGroup({ members: updatedMembers, tasks: updatedTasks });
+    } else {
+      const newMember: TeamMember = {
+        id: `m-${Date.now()}`,
+        name,
+        role: memberRole,
+        avatar,
+        heatScore: heat,
+        status: memberStatus,
+      };
+      patchActiveGroup({ members: [...activeGroup.members, newMember] });
+    }
+
+    setShowMemberModal(false);
+  };
+
+  const handleDeleteMember = (member: TeamMember) => {
+    if (activeGroup.members.length <= 1) {
+      window.alert('A project needs at least one team member.');
+      return;
+    }
+    const owned = activeGroup.tasks.filter((t) => t.assigneeName === member.name).length;
+    const warning = owned > 0
+      ? `\n\n${owned} Kanban task${owned === 1 ? '' : 's'} assigned to them will be reassigned to ${
+          activeGroup.members.find((m) => m.id !== member.id)!.name
+        }.`
+      : '';
+    if (!window.confirm(`Remove ${member.name} from ${activeGroup.projectName}?${warning}`)) return;
+
+    const remaining = activeGroup.members.filter((m) => m.id !== member.id);
+    const fallback = remaining[0];
+    // Never leave a task pointing at someone who is no longer on the team.
+    const updatedTasks = activeGroup.tasks.map((t) =>
+      t.assigneeName === member.name ? { ...t, assigneeName: fallback.name, assigneeRole: fallback.role } : t
+    );
+    patchActiveGroup({ members: remaining, tasks: updatedTasks });
   };
 
   const handleMoveTaskStatus = (taskId: string, newStatus: KanbanTask['status']) => {
@@ -333,29 +454,56 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
 
       {/* Team Roster Strip */}
       <div className="rounded-md border border-[#2A3245] bg-[#0E1017] p-3 space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] text-slate-400 uppercase font-semibold block">
-            TEAM MEMBERS & ROLES ({activeGroup.members.length} SYNCED)
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] text-slate-400 uppercase font-semibold">
+              TEAM MEMBERS & ROLES ({activeGroup.members.length} SYNCED)
+            </span>
+            <button
+              onClick={openAddMember}
+              className="flex items-center gap-1 rounded-md border border-[#38BDF8]/40 bg-[#1E283D] px-2 py-1 text-[10px] font-bold text-[#38BDF8] hover:bg-[#2A3958] transition-all"
+            >
+              <UserPlus className="h-3 w-3" />
+              <span>ADD MEMBER</span>
+            </button>
+          </div>
           <span className="text-[10px] text-slate-400">
             LECTURER MONITORING: <strong className={activeGroup.lecturerMonitored ? "text-emerald-400" : "text-amber-400"}>
               {activeGroup.lecturerMonitored ? "ACTIVE (GRADED)" : "OFF"}
             </strong>
           </span>
         </div>
-        
+
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {activeGroup.members.map((member) => (
-            <div key={member.id} className="rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 flex items-center gap-2.5">
+            <div key={member.id} className="group rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 flex items-center gap-2.5">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#182032] border border-[#38BDF8]/30 text-xs font-bold text-[#38BDF8]">
                 {member.avatar}
               </div>
-              <div className="overflow-hidden">
+              <div className="overflow-hidden flex-1 min-w-0">
                 <span className="text-xs font-bold text-slate-100 block truncate">{member.name}</span>
                 <span className="text-[10px] text-[#38BDF8] block font-semibold">{member.role}</span>
                 <span className="text-[9px] text-slate-400">
                   Participation: {member.heatScore}%
                 </span>
+              </div>
+              <div className="flex shrink-0 flex-col gap-0.5">
+                <button
+                  onClick={() => openEditMember(member)}
+                  aria-label={`Edit ${member.name}`}
+                  title={`Edit ${member.name}`}
+                  className="rounded-md p-1 text-slate-500 hover:bg-[#1E283D] hover:text-[#38BDF8] transition-colors"
+                >
+                  <Pencil className="h-3 w-3" />
+                </button>
+                <button
+                  onClick={() => handleDeleteMember(member)}
+                  aria-label={`Remove ${member.name}`}
+                  title={`Remove ${member.name}`}
+                  className="rounded-md p-1 text-slate-500 hover:bg-red-950/60 hover:text-red-300 transition-colors"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </button>
               </div>
             </div>
           ))}
@@ -665,6 +813,96 @@ export const TheNexus: React.FC<TheNexusProps> = ({ groups, onUpdateGroups, stud
               className="w-full rounded-md bg-[#1E283D] py-2 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/30 hover:bg-[#2A3855]"
             >
               ADD TO BACKLOG
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Add / Edit Team Member Modal */}
+      {showMemberModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
+          <form onSubmit={handleSaveMember} className="w-full max-w-md rounded-md border border-[#38BDF8]/30 bg-[#0E1017] p-5 shadow-2xl space-y-3.5">
+            <div className="flex items-center justify-between border-b border-[#2A3245] pb-2.5">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
+                {editingMemberId ? <Pencil className="h-4 w-4 text-[#38BDF8]" /> : <UserPlus className="h-4 w-4 text-[#38BDF8]" />}
+                <span>{editingMemberId ? 'EDIT TEAM MEMBER' : 'ADD TEAM MEMBER'}</span>
+              </div>
+              <button type="button" onClick={() => setShowMemberModal(false)} className="text-slate-400 hover:text-slate-200">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Member Name</label>
+              <input
+                type="text"
+                value={memberName}
+                onChange={(e) => setMemberName(e.target.value)}
+                placeholder="e.g. Rachel Tan"
+                autoFocus
+                className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Role</label>
+                <select
+                  value={memberRole}
+                  onChange={(e) => setMemberRole(e.target.value as TeamMember['role'])}
+                  className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+                >
+                  {TEAM_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Status</label>
+                <select
+                  value={memberStatus}
+                  onChange={(e) => setMemberStatus(e.target.value as TeamMember['status'])}
+                  className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+                >
+                  {MEMBER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Avatar Initials</label>
+                <input
+                  type="text"
+                  value={memberAvatar}
+                  onChange={(e) => setMemberAvatar(e.target.value)}
+                  placeholder={memberName ? initialsFrom(memberName) : 'auto'}
+                  maxLength={3}
+                  className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Participation %</label>
+                <input
+                  type="number" min="0" max="100" step="any"
+                  value={memberHeat}
+                  onChange={(e) => setMemberHeat(e.target.value)}
+                  className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {memberError && (
+              <p className="rounded-md border border-red-900/60 bg-red-950/40 p-2 text-[11px] text-red-300">{memberError}</p>
+            )}
+
+            <p className="text-[10px] text-slate-500">
+              Leave avatar blank to derive initials from the name automatically.
+            </p>
+
+            <button
+              type="submit"
+              className="w-full rounded-md bg-[#1E283D] py-2.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/50 hover:bg-[#2A3855] transition-all"
+            >
+              {editingMemberId ? 'SAVE CHANGES' : 'ADD TO TEAM'}
             </button>
           </form>
         </div>

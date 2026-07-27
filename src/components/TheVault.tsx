@@ -1,16 +1,33 @@
 import React, { useState } from 'react';
-import { ModuleGrade, StudentProfile } from '../types';
-import { ShieldCheck, Target, TrendingUp, Award, HelpCircle, ChevronDown, ChevronUp, Calculator } from 'lucide-react';
+import { ModuleGrade, AssessmentComponent, StudentProfile } from '../types';
+import { ShieldCheck, Target, ChevronDown, ChevronUp, Calculator, Plus, Trash2, X, BookPlus } from 'lucide-react';
 
 interface TheVaultProps {
   modules: ModuleGrade[];
   profile: StudentProfile;
+  onUpdateModules: (updated: ModuleGrade[]) => void;
 }
 
-export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
+export const TheVault: React.FC<TheVaultProps> = ({ modules, profile, onUpdateModules }) => {
   const [selectedModuleCode, setSelectedModuleCode] = useState<string>(modules[0]?.code || 'C235');
   const [simulatedScores, setSimulatedScores] = useState<Record<string, number>>({});
   const [expandedModule, setExpandedModule] = useState<string | null>(modules[0]?.code || 'C235');
+
+  // Add-module modal
+  const [showAddModule, setShowAddModule] = useState<boolean>(false);
+  const [newModCode, setNewModCode] = useState<string>('');
+  const [newModName, setNewModName] = useState<string>('');
+  const [newModCredits, setNewModCredits] = useState<string>('4');
+  const [newModTarget, setNewModTarget] = useState<string>('A');
+  const [modError, setModError] = useState<string | null>(null);
+
+  // Inline add-component form, keyed by the module it belongs to
+  const [addingComponentFor, setAddingComponentFor] = useState<string | null>(null);
+  const [newCompName, setNewCompName] = useState<string>('');
+  const [newCompWeight, setNewCompWeight] = useState<string>('20');
+  const [newCompMax, setNewCompMax] = useState<string>('100');
+  const [newCompScore, setNewCompScore] = useState<string>('');
+  const [compError, setCompError] = useState<string | null>(null);
 
   const selectedModule = modules.find((m) => m.code === selectedModuleCode) || modules[0];
 
@@ -41,7 +58,131 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
     return { letter: 'D', gpaPoint: 1.0 };
   };
 
-  const activeSimPct = calculateSimulatedPercentage(selectedModule);
+  // Recomputes the headline percentage/grade from whatever components a module
+  // now has, counting only the ones that have actually been marked. Without
+  // this, adding or removing a component leaves the module showing a stale
+  // figure that no longer matches its own breakdown.
+  const recalcModule = (mod: ModuleGrade): ModuleGrade => {
+    const graded = mod.components.filter((c) => c.score !== null && c.maxScore > 0);
+    if (graded.length === 0) {
+      return { ...mod, currentPercentage: 0, letterGrade: '—' };
+    }
+    const earned = graded.reduce((sum, c) => sum + ((c.score as number) / c.maxScore) * c.weight, 0);
+    const weight = graded.reduce((sum, c) => sum + c.weight, 0);
+    const pct = Math.round((earned / (weight || 1)) * 1000) / 10;
+    return { ...mod, currentPercentage: pct, letterGrade: calculateGradeFromPercentage(pct).letter };
+  };
+
+  const handleAddModule = (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = newModCode.trim().toUpperCase();
+    const name = newModName.trim();
+    if (!code || !name) {
+      setModError('Module code and name are both required.');
+      return;
+    }
+    if (modules.some((m) => m.code.toUpperCase() === code)) {
+      setModError(`Module ${code} already exists.`);
+      return;
+    }
+
+    const credits = Number(newModCredits);
+    const newModule: ModuleGrade = {
+      code,
+      name,
+      creditUnits: Number.isFinite(credits) && credits > 0 ? credits : 4,
+      currentPercentage: 0,
+      letterGrade: '—',
+      targetGrade: newModTarget.trim() || 'A',
+      targetMessage: 'Add assessment components to start tracking this module.',
+      components: [],
+      radarStats: { rjQuality: 0, ca1Score: 0, ca2Score: 0, teamParticipation: 0, attendance: 0 },
+    };
+
+    onUpdateModules([...modules, newModule]);
+    setExpandedModule(code);
+    setSelectedModuleCode(code);
+    setNewModCode('');
+    setNewModName('');
+    setNewModCredits('4');
+    setNewModTarget('A');
+    setModError(null);
+    setShowAddModule(false);
+  };
+
+  const handleDeleteModule = (code: string) => {
+    const remaining = modules.filter((m) => m.code !== code);
+    onUpdateModules(remaining);
+    if (selectedModuleCode === code) setSelectedModuleCode(remaining[0]?.code || '');
+    if (expandedModule === code) setExpandedModule(remaining[0]?.code || null);
+  };
+
+  const resetComponentForm = () => {
+    setNewCompName('');
+    setNewCompWeight('20');
+    setNewCompMax('100');
+    setNewCompScore('');
+    setCompError(null);
+  };
+
+  const handleAddComponent = (e: React.FormEvent, modCode: string) => {
+    e.preventDefault();
+    const name = newCompName.trim();
+    const weight = Number(newCompWeight);
+    const maxScore = Number(newCompMax);
+    const scoreRaw = newCompScore.trim();
+
+    if (!name) {
+      setCompError('Component name is required.');
+      return;
+    }
+    if (!Number.isFinite(weight) || weight <= 0) {
+      setCompError('Weight must be a number above 0.');
+      return;
+    }
+    if (!Number.isFinite(maxScore) || maxScore <= 0) {
+      setCompError('Max score must be a number above 0.');
+      return;
+    }
+    // Blank score means the component is still pending, which is a valid state.
+    const score = scoreRaw === '' ? null : Number(scoreRaw);
+    if (score !== null && (!Number.isFinite(score) || score < 0 || score > maxScore)) {
+      setCompError(`Score must be between 0 and ${maxScore}, or left blank if pending.`);
+      return;
+    }
+
+    const component: AssessmentComponent = {
+      id: `comp-${modCode}-${Date.now()}`,
+      name,
+      weight,
+      score,
+      maxScore,
+    };
+
+    onUpdateModules(
+      modules.map((m) => (m.code === modCode ? recalcModule({ ...m, components: [...m.components, component] }) : m))
+    );
+    resetComponentForm();
+    setAddingComponentFor(null);
+  };
+
+  const handleDeleteComponent = (modCode: string, componentId: string) => {
+    onUpdateModules(
+      modules.map((m) =>
+        m.code === modCode ? recalcModule({ ...m, components: m.components.filter((c) => c.id !== componentId) }) : m
+      )
+    );
+    setSimulatedScores((prev) => {
+      const next = { ...prev };
+      delete next[componentId];
+      return next;
+    });
+  };
+
+  const totalWeightFor = (mod: ModuleGrade) => mod.components.reduce((sum, c) => sum + c.weight, 0);
+
+  // Guard the simulator against an empty vault — every module can be deleted.
+  const activeSimPct = selectedModule ? calculateSimulatedPercentage(selectedModule) : 0;
   const activeSimGrade = calculateGradeFromPercentage(activeSimPct);
 
   // SVG Radar chart calculations for selected module
@@ -185,9 +326,27 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
         
         {/* Module Breakdowns List (2 cols on lg) */}
         <div className="lg:col-span-2 space-y-3">
-          <h4 className="font-mono-tactical text-xs font-bold text-slate-300 uppercase tracking-wider">
-            MODULE ASSESSMENT COMPONENTS
-          </h4>
+          <div className="flex items-center justify-between gap-3">
+            <h4 className="font-mono-tactical text-xs font-bold text-slate-300 uppercase tracking-wider">
+              MODULE ASSESSMENT COMPONENTS
+            </h4>
+            <button
+              onClick={() => { setShowAddModule(true); setModError(null); }}
+              className="flex items-center gap-1.5 rounded-md border border-[#38BDF8]/50 bg-[#1E283D] px-2.5 py-1.5 font-mono-tactical text-[11px] font-bold text-[#38BDF8] hover:bg-[#2A3958] transition-all"
+            >
+              <BookPlus className="h-3.5 w-3.5" />
+              <span>ADD MODULE</span>
+            </button>
+          </div>
+
+          {modules.length === 0 && (
+            <div className="rounded-md border border-dashed border-[#2A3245] bg-[#13161F] p-8 text-center">
+              <p className="font-mono-tactical text-xs text-slate-400">No modules yet.</p>
+              <p className="font-mono-tactical text-[11px] text-slate-500 mt-1">
+                Use ADD MODULE to start tracking your assessment components.
+              </p>
+            </div>
+          )}
 
           {modules.map((mod) => {
             const isExpanded = expandedModule === mod.code;
@@ -215,13 +374,25 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3">
                     <div className="text-right font-mono-tactical">
                       <span className="text-sm font-bold text-slate-100">{mod.currentPercentage}%</span>
                       <span className="ml-1.5 rounded-md bg-emerald-950 px-1.5 py-0.5 text-xs text-emerald-400 border border-emerald-800">
                         {mod.letterGrade}
                       </span>
                     </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm(`Delete module ${mod.code} and its ${mod.components.length} component(s)? This cannot be undone.`)) {
+                          handleDeleteModule(mod.code);
+                        }
+                      }}
+                      aria-label={`Delete module ${mod.code}`}
+                      className="rounded-md p-1.5 text-slate-500 hover:bg-red-950/60 hover:text-red-300 transition-colors"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                     {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
                   </div>
                 </div>
@@ -233,20 +404,118 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
                       
                       {/* Left: Components list */}
                       <div className="space-y-2">
-                        <span className="text-[10px] font-mono-tactical text-slate-400 uppercase font-semibold">
-                          ASSESSMENT WEIGHTAGE & SCORES
-                        </span>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-mono-tactical text-slate-400 uppercase font-semibold">
+                            ASSESSMENT WEIGHTAGE & SCORES
+                          </span>
+                          <span className={`text-[10px] font-mono-tactical font-bold ${
+                            totalWeightFor(mod) === 100 ? 'text-emerald-400' : 'text-amber-400'
+                          }`}>
+                            {totalWeightFor(mod)}% total
+                          </span>
+                        </div>
+
+                        {mod.components.length === 0 && (
+                          <p className="rounded-md border border-dashed border-[#2A3245] bg-[#13161F] p-3 text-center text-[11px] font-mono-tactical text-slate-500">
+                            No components yet — add one below.
+                          </p>
+                        )}
+
                         {mod.components.map((comp) => (
-                          <div key={comp.id} className="rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 flex items-center justify-between">
-                            <div>
-                              <span className="text-xs font-mono-tactical font-semibold text-slate-200 block">{comp.name}</span>
+                          <div key={comp.id} className="rounded-md border border-[#2A3245] bg-[#13161F] p-2.5 flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="text-xs font-mono-tactical font-semibold text-slate-200 block truncate">{comp.name}</span>
                               <span className="text-[10px] font-mono-tactical text-slate-400">Weight: {comp.weight}%</span>
                             </div>
-                            <span className="font-mono-tactical text-xs font-bold text-[#38BDF8]">
-                              {comp.score !== null ? `${comp.score} / ${comp.maxScore}` : "PENDING"}
-                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span className="font-mono-tactical text-xs font-bold text-[#38BDF8]">
+                                {comp.score !== null ? `${comp.score} / ${comp.maxScore}` : "PENDING"}
+                              </span>
+                              <button
+                                onClick={() => handleDeleteComponent(mod.code, comp.id)}
+                                aria-label={`Delete component ${comp.name}`}
+                                className="rounded-md p-1 text-slate-500 hover:bg-red-950/60 hover:text-red-300 transition-colors"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                            </div>
                           </div>
                         ))}
+
+                        {addingComponentFor === mod.code ? (
+                          <form
+                            onSubmit={(e) => handleAddComponent(e, mod.code)}
+                            className="rounded-md border border-[#38BDF8]/40 bg-[#13161F] p-2.5 space-y-2"
+                          >
+                            <input
+                              type="text"
+                              value={newCompName}
+                              onChange={(e) => setNewCompName(e.target.value)}
+                              placeholder="Component name, e.g. CA2 Report"
+                              autoFocus
+                              className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-[11px] font-mono-tactical text-slate-100 placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none"
+                            />
+                            <div className="grid grid-cols-3 gap-1.5">
+                              <div>
+                                <label className="block text-[9px] font-mono-tactical text-slate-500 mb-0.5">WEIGHT %</label>
+                                <input
+                                  type="number" min="0" step="any"
+                                  value={newCompWeight}
+                                  onChange={(e) => setNewCompWeight(e.target.value)}
+                                  className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-1.5 text-[11px] font-mono-tactical text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[9px] font-mono-tactical text-slate-500 mb-0.5">MAX</label>
+                                <input
+                                  type="number" min="1" step="any"
+                                  value={newCompMax}
+                                  onChange={(e) => setNewCompMax(e.target.value)}
+                                  className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-1.5 text-[11px] font-mono-tactical text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[9px] font-mono-tactical text-slate-500 mb-0.5">SCORE</label>
+                                <input
+                                  type="number" min="0" step="any"
+                                  value={newCompScore}
+                                  onChange={(e) => setNewCompScore(e.target.value)}
+                                  placeholder="—"
+                                  className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-1.5 text-[11px] font-mono-tactical text-slate-100 placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none"
+                                />
+                              </div>
+                            </div>
+                            <p className="text-[9px] font-mono-tactical text-slate-500">Leave SCORE blank if the component is still pending.</p>
+
+                            {compError && (
+                              <p className="rounded-md border border-red-900/60 bg-red-950/40 p-1.5 text-[10px] font-mono-tactical text-red-300">{compError}</p>
+                            )}
+
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => { setAddingComponentFor(null); resetComponentForm(); }}
+                                className="w-1/3 rounded-md border border-slate-700 bg-[#181B26] py-1.5 text-[10px] font-mono-tactical text-slate-300 hover:bg-slate-800"
+                              >
+                                CANCEL
+                              </button>
+                              <button
+                                type="submit"
+                                className="w-2/3 rounded-md border border-[#38BDF8]/50 bg-[#1E283D] py-1.5 text-[10px] font-mono-tactical font-bold text-[#38BDF8] hover:bg-[#2A3958]"
+                              >
+                                SAVE COMPONENT
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <button
+                            onClick={() => { setAddingComponentFor(mod.code); resetComponentForm(); }}
+                            className="w-full flex items-center justify-center gap-1.5 rounded-md border border-dashed border-[#2A3245] bg-[#13161F] py-2 text-[11px] font-mono-tactical font-semibold text-slate-400 hover:border-[#38BDF8]/60 hover:text-[#38BDF8] transition-all"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            <span>ADD COMPONENT</span>
+                          </button>
+                        )}
                       </div>
 
                       {/* Right: Radar Chart visualization */}
@@ -278,8 +547,10 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
               <select
                 value={selectedModuleCode}
                 onChange={(e) => setSelectedModuleCode(e.target.value)}
-                className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs font-mono-tactical text-slate-100"
+                disabled={modules.length === 0}
+                className="w-full rounded-md border border-[#2A3245] bg-[#0E1017] p-2 text-xs font-mono-tactical text-slate-100 disabled:opacity-50"
               >
+                {modules.length === 0 && <option value="">No modules yet</option>}
                 {modules.map((m) => (
                   <option key={m.code} value={m.code}>{m.code} - {m.name}</option>
                 ))}
@@ -291,7 +562,15 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
                 ADJUST PENDING COMPONENT SCORES:
               </span>
 
-              {selectedModule.components.map((comp) => {
+              {(!selectedModule || selectedModule.components.length === 0) && (
+                <p className="text-[11px] font-mono-tactical text-slate-500">
+                  {modules.length === 0
+                    ? 'Add a module to run what-if scenarios.'
+                    : 'This module has no components to simulate yet.'}
+                </p>
+              )}
+
+              {(selectedModule?.components ?? []).map((comp) => {
                 const currentVal = simulatedScores[comp.id] !== undefined ? simulatedScores[comp.id] : (comp.score ?? comp.maxScore * 0.8);
 
                 return (
@@ -327,6 +606,88 @@ export const TheVault: React.FC<TheVaultProps> = ({ modules, profile }) => {
         </div>
 
       </div>
+
+      {/* Add Module Modal */}
+      {showAddModule && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
+          <form
+            onSubmit={handleAddModule}
+            className="w-full max-w-md rounded-md border border-[#38BDF8]/30 bg-[#0E1017] p-5 shadow-2xl space-y-3.5 font-mono-tactical"
+          >
+            <div className="flex items-center justify-between border-b border-[#2A3245] pb-2.5">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
+                <BookPlus className="h-4 w-4 text-[#38BDF8]" />
+                <span>ADD MODULE TO VAULT</span>
+              </div>
+              <button type="button" onClick={() => setShowAddModule(false)} className="text-slate-400 hover:text-slate-200">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Module Code</label>
+                <input
+                  type="text"
+                  value={newModCode}
+                  onChange={(e) => setNewModCode(e.target.value)}
+                  placeholder="e.g. C346"
+                  autoFocus
+                  className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Credit Units</label>
+                <input
+                  type="number" min="1" step="any"
+                  value={newModCredits}
+                  onChange={(e) => setNewModCredits(e.target.value)}
+                  className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Module Name</label>
+              <input
+                type="text"
+                value={newModName}
+                onChange={(e) => setNewModName(e.target.value)}
+                placeholder="e.g. Cloud Infrastructure & Services"
+                className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Target Grade</label>
+              <select
+                value={newModTarget}
+                onChange={(e) => setNewModTarget(e.target.value)}
+                className="w-full rounded-md border border-[#2A3245] bg-[#13161F] p-2 text-xs text-slate-100 focus:border-[#38BDF8] focus:outline-none"
+              >
+                {['A', 'B+', 'B', 'C+', 'C'].map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
+            </div>
+
+            {modError && (
+              <p className="rounded-md border border-red-900/60 bg-red-950/40 p-2 text-[11px] text-red-300">{modError}</p>
+            )}
+
+            <p className="text-[10px] text-slate-500">
+              The module starts empty — add its assessment components afterwards to begin tracking.
+            </p>
+
+            <button
+              type="submit"
+              className="w-full rounded-md bg-[#1E283D] py-2.5 text-xs font-bold text-[#38BDF8] border border-[#38BDF8]/50 hover:bg-[#2A3855] transition-all"
+            >
+              ADD MODULE
+            </button>
+          </form>
+        </div>
+      )}
 
     </div>
   );
